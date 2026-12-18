@@ -21,6 +21,7 @@ LinkedIn Clone — шабакаи иҷтимоии касбӣ барои сох�
 - dotenv
 - cors
 - nodemon
+- Multer барои боркунии Avatar ва Cover
 
 ## 3. Оғози проект
 
@@ -324,8 +325,8 @@ Type: like / comment / request / accepted.
 
 ## 8. Қоидаҳои Backend
 
-- Ҳамаи endpoint-ҳо аз `/api` оғоз мешаванд.
-- Ба ғайр аз login ва register, ҳамаи endpoint-ҳо JWT талаб мекунанд.
+- Ҳамаи endpoint-ҳои API аз `/api` оғоз мешаванд.
+- Ба ғайр аз login ва register, ҳамаи endpoint-ҳои API JWT талаб мекунанд.
 - Token тавассути Authorization: Bearer TOKEN фиристода мешавад.
 - Паролҳо танҳо ҳамчун hash нигоҳ дошта мешаванд.
 - passwordHash дар response баргардонида намешавад.
@@ -354,7 +355,7 @@ Type: like / comment / request / accepted.
 | Метод ва endpoint | Body ё параметр | Ҷавоби муваффақ |
 |---|---|---|
 | `GET /api/users/:id` | `id` — ID-и корбар | `200 { user }` |
-| `PUT /api/users/me` | Майдонҳои профили худ | `200 { user }` |
+| `PUT /api/users/me` | JSON барои матн ё FormData барои сурат | `200 { user }` |
 | `POST /api/users/me/experience` | Майдонҳои Experience | `201 { user }` |
 | `PUT /api/users/me/experience/:expId` | `expId` — ID-и Experience, body — майдонҳои тағйирёбанда | `200 { user }` |
 | `DELETE /api/users/me/experience/:expId` | `expId` — ID-и Experience | `200 { user }` |
@@ -363,7 +364,11 @@ Type: like / comment / request / accepted.
 | `POST /api/users/me/skills` | `{"skill":"JavaScript"}` | `201 { user }` |
 | `DELETE /api/users/me/skills` | `{"skill":"JavaScript"}` | `200 { user }` |
 
-`user` дар ин бахш майдонҳои модели `users.json`-ро бе `email` ва `passwordHash` дорад. Дар `PUT /api/users/me` ақаллан яке аз `firstName`, `lastName`, `headline`, `about`, `location`, `avatarUrl`, `coverUrl` фиристода мешавад. Арзишҳо матнанд. `firstName` ва `lastName` ҳангоми тағйир бояд холӣ набошанд. `avatarUrl` ва `coverUrl` метавонанд URL-и пурраи HTTP(S) бе номи корбару парол ё `""` барои пок кардани URL бошанд.
+`user` дар ин бахш майдонҳои модели `users.json`-ро бе `email` ва `passwordHash` дорад. Барои таҳрири матнии `PUT /api/users/me` ақаллан яке аз майдонҳои `firstName`, `lastName`, `headline`, `about` ё `location` дар JSON фиристода мешавад. `firstName` ва `lastName` ҳангоми тағйир бояд холӣ набошанд.
+
+Барои боркунии сурат ба ҳамин endpoint `multipart/form-data` фиристед. Калидҳои файлии `avatar` ва `cover` иҷозат доранд. Ақаллан яке аз онҳоро интихоб кунед. Як файл барои ҳар калид, то 5 MiB, дар формати JPEG, PNG ё WebP қабул мешавад. Файли аз ҳад калон `413`, формати нодуруст ё муҳтавои номувофиқ `415` ва form-data-и нодуруст `400` медиҳад.
+
+Сервер номҳои ягона месозад ва дар `avatarUrl` ва `coverUrl` роҳҳои `/uploads/...`-ро нигоҳ медорад. Суратҳо аз суроғаи backend тавассути `express.static` дастрасанд. URL-ҳои пурраи пешина ҳамчун арзишҳои хонданӣ дастгирӣ мешаванд. Папкаи `uploads/` ҳангоми сабти аввал сохта мешавад ва Git онро сарфи назар мекунад.
 
 - Experience дорои `id`, `title`, `company`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `title` ва `company` ҳатмианд.
 - Education дорои `id`, `school`, `degree`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист.

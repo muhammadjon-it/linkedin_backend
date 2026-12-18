@@ -1,6 +1,7 @@
 // Imports
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
+import { removeUnusedProfilePhotos, saveProfilePhoto } from "../utils/profilePhotos.js";
 
 function publicUser(user) {
   const { passwordHash, email, ...data } = user;
@@ -9,23 +10,10 @@ function publicUser(user) {
 
 // Validation
 const profileFields = [
-  "firstName", "lastName", "headline", "about", "location", "avatarUrl", "coverUrl",
+  "firstName", "lastName", "headline", "about", "location",
 ];
 const experienceFields = ["title", "company", "startDate", "endDate", "description"];
 const educationFields = ["school", "degree", "startDate", "endDate", "description"];
-
-function isValidProfileUrl(value) {
-  if (value === "") {
-    return true;
-  }
-
-  try {
-    const url = new URL(value);
-    return /^https?:\/\//i.test(value) && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
 
 function readEntry(body, fields) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -125,7 +113,48 @@ export async function getProfile(req, res) {
   return res.json({ user: publicUser(user) });
 }
 
+// Photos
+async function updateProfilePhotos(req, res) {
+  const newPaths = [];
+  const oldPaths = [];
+  let result;
+
+  try {
+    result = await saveData("users", async (users) => {
+      const user = users.find((item) => item.id === req.userId);
+
+      if (!user) {
+        return false;
+      }
+
+      for (const photo of req.profilePhotos) {
+        const field = photo.fieldName === "avatar" ? "avatarUrl" : "coverUrl";
+        const path = await saveProfilePhoto(photo);
+        newPaths.push(path);
+        oldPaths.push(user[field]);
+        user[field] = path;
+      }
+
+      return publicUser(user);
+    });
+  } catch (error) {
+    await removeUnusedProfilePhotos(newPaths);
+    throw error;
+  }
+
+  if (!result) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+
+  await removeUnusedProfilePhotos(oldPaths);
+  return res.json({ user: result });
+}
+
 export async function updateProfile(req, res) {
+  if (req.profilePhotos) {
+    return updateProfilePhotos(req, res);
+  }
+
   const data = req.body ?? {};
   const fields = Object.keys(data);
   const valid = fields.length > 0 && fields.every(
@@ -141,10 +170,6 @@ export async function updateProfile(req, res) {
 
     if ((field === "firstName" || field === "lastName") && !value) {
       return res.status(400).json({ message: "Name cannot be empty" });
-    }
-
-    if ((field === "avatarUrl" || field === "coverUrl") && !isValidProfileUrl(value)) {
-      return res.status(400).json({ message: "Invalid profile URL" });
     }
 
     data[field] = value;

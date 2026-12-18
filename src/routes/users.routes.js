@@ -5,12 +5,13 @@ import {
   deleteSkill, getProfile, getSuggestions, searchUsers, updateExperience, updateProfile,
 } from "../controllers/users.controller.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import parseProfilePhotos from "../middleware/profilePhotoUpload.js";
 
 const router = Router();
 
 // Routes
 router.use(authMiddleware);
-router.put("/me", updateProfile);
+router.put("/me", parseProfilePhotos, updateProfile);
 router.post("/me/experience", addExperience);
 router.put("/me/experience/:expId", updateExperience);
 router.delete("/me/experience/:expId", deleteExperience);
