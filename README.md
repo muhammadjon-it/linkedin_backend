@@ -1,0 +1,479 @@
+# LinkedIn Clone — Backend
+
+## 1. Дар бораи проект
+
+LinkedIn Clone — шабакаи иҷтимоии касбӣ барои сохтани профил, нашри постҳо, пайдо кардани робитаҳои касбӣ, ҷустуҷӯи ҷойи кор ва мубодилаи паёмҳо.
+
+- Муҳлат: 2 рӯз
+- Команда: 2 Developer
+- Team Lead: Муҳаммадҷон
+- Developer: Ҳабиба
+
+## 2. Технологияҳо
+
+- Node.js
+- Express.js
+- JavaScript (ES Modules)
+- JSON Files
+- File System (fs)
+- JWT
+- bcrypt
+- dotenv
+- cors
+- nodemon
+
+## 3. Оғози проект
+
+Repository-ро clone кунед:
+
+```bash
+git clone https://github.com/muhammadjon-it/linkedin_backend.git
+cd linkedin_backend
+npm install
+```
+
+Файли `.env` созед:
+
+```env
+PORT=4000
+JWT_SECRET=your_local_secret
+```
+
+Барои оғоз:
+
+```bash
+npm run dev
+```
+
+API:
+
+```text
+http://localhost:4000/api
+```
+
+## 4. Сохтори проект
+
+```text
+linkedin_backend/
+├── src/
+│   ├── routes/
+│   │   ├── auth.routes.js
+│   │   ├── users.routes.js
+│   │   ├── posts.routes.js
+│   │   ├── connections.routes.js
+│   │   ├── jobs.routes.js
+│   │   ├── messages.routes.js
+│   │   └── notifications.routes.js
+│   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   ├── users.controller.js
+│   │   ├── posts.controller.js
+│   │   ├── connections.controller.js
+│   │   ├── jobs.controller.js
+│   │   ├── messages.controller.js
+│   │   └── notifications.controller.js
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── errorHandler.js
+│   ├── utils/
+│   │   ├── db.js
+│   │   └── createNotification.js
+│   ├── app.js
+│   └── server.js
+├── data/
+│   ├── users.json
+│   ├── posts.json
+│   ├── comments.json
+│   ├── connections.json
+│   ├── jobs.json
+│   ├── applications.json
+│   ├── messages.json
+│   └── notifications.json
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+## 5. Тақсимоти файлҳо
+
+### Муҳаммадҷон — Team Lead
+
+Танҳо Муҳаммадҷон масъули навиштан ва тағйир додани ин файлҳо мебошад:
+
+```text
+src/routes/users.routes.js
+src/routes/connections.routes.js
+src/routes/jobs.routes.js
+
+src/controllers/users.controller.js
+src/controllers/connections.controller.js
+src/controllers/jobs.controller.js
+
+data/users.json
+data/connections.json
+data/jobs.json
+data/applications.json
+```
+
+Вазифаҳо:
+
+- Profile
+- Edit Profile
+- Experience CRUD
+- Education
+- Skills
+- Connections
+- Connection requests
+- Search
+- Jobs
+- Job applications
+
+### Ҳабиба — Developer
+
+Танҳо Ҳабиба масъули навиштан ва тағйир додани ин файлҳо мебошад:
+
+```text
+src/routes/posts.routes.js
+src/routes/messages.routes.js
+src/routes/notifications.routes.js
+
+src/controllers/posts.controller.js
+src/controllers/messages.controller.js
+src/controllers/notifications.controller.js
+
+data/posts.json
+data/comments.json
+data/messages.json
+data/notifications.json
+```
+
+Вазифаҳо:
+
+- Create Post
+- Get Posts
+- Update Post
+- Delete Post
+- Like / Unlike
+- Comments
+- Messaging
+- Conversations
+- Notifications
+- Read notifications
+
+### Файлҳои умумӣ
+
+Ин файлҳо дар оғози проект якҷоя мувофиқа мешаванд. Муҳаммадҷон масъули ҳамоҳангсозии тағйироти онҳо мебошад:
+
+```text
+src/app.js
+src/server.js
+src/routes/auth.routes.js
+src/controllers/auth.controller.js
+src/middleware/authMiddleware.js
+src/middleware/errorHandler.js
+src/utils/db.js
+src/utils/createNotification.js
+package.json
+package-lock.json
+.gitignore
+.env.example
+README.md
+```
+
+Тағйир додани файлҳои умумӣ бе мувофиқа иҷозат нест.
+
+## 6. API Endpoints
+
+### Auth — якҷоя
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+| GET | /api/auth/me |
+
+### Users — Муҳаммадҷон
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/users/:id |
+| PUT | /api/users/me |
+| GET | /api/users/search?q= |
+| GET | /api/users/suggestions |
+| POST | /api/users/me/experience |
+| PUT | /api/users/me/experience/:expId |
+| DELETE | /api/users/me/experience/:expId |
+| POST | /api/users/me/education |
+| DELETE | /api/users/me/education/:eduId |
+| POST | /api/users/me/skills |
+| DELETE | /api/users/me/skills |
+
+### Connections — Муҳаммадҷон
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/connections |
+| GET | /api/connections/requests |
+| POST | /api/connections/:userId |
+| PUT | /api/connections/:id/accept |
+| PUT | /api/connections/:id/decline |
+| DELETE | /api/connections/:id |
+
+### Jobs — Муҳаммадҷон
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/jobs |
+| GET | /api/jobs/:id |
+| POST | /api/jobs/:id/apply |
+
+### Posts — Ҳабиба
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/posts |
+| POST | /api/posts |
+| PUT | /api/posts/:id |
+| DELETE | /api/posts/:id |
+| POST | /api/posts/:id/like |
+| GET | /api/posts/:id/comments |
+| POST | /api/posts/:id/comments |
+
+### Messaging — Ҳабиба
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/conversations |
+| GET | /api/conversations/:userId/messages |
+| POST | /api/conversations/:userId/messages |
+
+### Notifications — Ҳабиба
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/notifications |
+| PUT | /api/notifications/read-all |
+
+## 7. Моделҳои маълумот
+
+### users.json
+
+```text
+id, firstName, lastName, email,
+passwordHash, headline, location,
+about, avatarUrl, coverUrl,
+experience[], education[], skills[],
+createdAt
+```
+
+### posts.json
+
+```text
+id, authorId, text, imageUrl,
+likes[], createdAt, updatedAt
+```
+
+### comments.json
+
+```text
+id, postId, authorId, text, createdAt
+```
+
+### connections.json
+
+```text
+id, senderId, receiverId,
+status, createdAt
+```
+
+Status: pending / accepted / declined.
+
+### jobs.json
+
+```text
+id, title, company, location, type,
+description, requirements[], createdAt
+```
+
+### applications.json
+
+```text
+id, jobId, userId, coverLetter,
+cvUrl, createdAt
+```
+
+### messages.json
+
+```text
+id, senderId, receiverId,
+text, read, createdAt
+```
+
+### notifications.json
+
+```text
+id, userId, type, fromUserId,
+postId?, read, createdAt
+```
+
+Type: like / comment / request / accepted.
+
+Номи майдонҳо бе мувофиқа тағйир дода нашавад.
+
+## 8. Қоидаҳои Backend
+
+- Ҳамаи endpoint-ҳо аз `/api` оғоз мешаванд.
+- Ба ғайр аз login ва register, ҳамаи endpoint-ҳо JWT талаб мекунанд.
+- Token тавассути Authorization: Bearer TOKEN фиристода мешавад.
+- Паролҳо танҳо ҳамчун hash нигоҳ дошта мешаванд.
+- passwordHash дар response баргардонида намешавад.
+- Танҳо муаллиф метавонад пости худро таҳрир ё нест кунад.
+- Паём танҳо ба connection-и қабулшуда фиристода мешавад.
+- Ба як вакансия ду маротиба Apply кардан мумкин нест.
+- Хатогиҳо бо status code ва message баргардонида мешаванд.
+- Seed: минимум 5 user, 10 post ва 8 job.
+- Routes-и статикӣ, монанди `/search` ва `/suggestions`, пеш аз `/:id` сабт мешаванд.
+- Барои хондан ва навиштани JSON аз helper-и умумии db.js истифода мешавад.
+
+Намунаи error:
+
+```json
+{
+  "message": "User not found"
+}
+```
+
+## 9. Вобастагии байни Developer-ҳо
+
+Ҳабиба метавонад users.json ва connections.json-ро тавассути helper-и умумӣ хонад.
+
+Барои Messaging бояд connection дорои status-и accepted бошад.
+
+Муҳаммадҷон ҳангоми connection request ва accept аз createNotification() истифода мебарад.
+
+Ҳабиба ҳангоми like ва comment аз ҳамин helper истифода мебарад.
+
+Масъулияти файл маънои манъи хондан ё import кардани онро надорад. Аммо тағйир додани коди файли Developer-и дигар бе мувофиқа манъ аст.
+
+Тағйироти маълумот аз ҷониби API мувофиқи бизнес-логика иҷозат аст.
+
+## 10. Git Workflow
+
+Ба main мустақиман push кардан манъ аст.
+
+Пеш аз оғози вазифаи нав:
+
+```bash
+git switch main
+git pull origin main
+git switch -c feature/posts
+```
+
+Баъд аз навиштани код:
+
+```bash
+git status
+git add src/routes/posts.routes.js
+git add src/controllers/posts.controller.js
+git commit -m "feat: add posts endpoints"
+git push -u origin feature/posts
+```
+
+Сипас дар GitHub Pull Request созед:
+
+```text
+base: main
+compare: feature/posts
+```
+
+Developer-и дигар кодро месанҷад.
+
+Пас аз Approve ва ҳал кардани эродҳо Merge анҷом дода мешавад.
+
+Пас аз Merge:
+
+```bash
+git switch main
+git pull origin main
+```
+
+## 11. Branch-ҳо
+
+Муҳаммадҷон:
+
+```text
+feature/profile
+feature/connections
+feature/search
+feature/jobs
+```
+
+Ҳабиба:
+
+```text
+feature/posts
+feature/comments
+feature/messaging
+feature/notifications
+```
+
+Қисми умумӣ:
+
+```text
+feature/setup
+feature/auth
+```
+
+Ҳар branch бояд як вазифаи муайян дошта бошад.
+
+## 12. Қоидаҳои команда
+
+1. Пеш аз оғози вазифа Issue-ро хонед.
+2. Танҳо дар branch-и худ кор кунед.
+3. Танҳо файлҳои масъулияти худро тағйир диҳед.
+4. Барои тағйир додани файлҳои умумӣ аввал мувофиқа кунед.
+5. Пеш аз commit аз git status истифода баред.
+6. Кодро дар Postman санҷед.
+7. Ҳар иштирокчӣ минимум 10 commit-и маънодор дошта бошад.
+8. Аз Merge commit истифода баред, то таърихи commit-ҳо нигоҳ дошта шавад.
+9. .env ва node_modules ба GitHub фиристода нашаванд.
+10. Агар хатогӣ ё conflict пайдо шавад, бо Developer-и дигар мувофиқа кунед.
+11. Ҳар иштирокчӣ бояд коди худро дар экзамен фаҳмонда тавонад.
+
+## 13. Checklist
+
+- [ ] Project setup
+- [ ] JSON storage
+- [ ] Auth
+- [ ] Profile
+- [ ] Connections
+- [ ] Search
+- [ ] Jobs
+- [ ] Posts
+- [ ] Likes
+- [ ] Comments
+- [ ] Messaging
+- [ ] Notifications
+- [ ] Seed data
+- [ ] Postman testing
+- [ ] Frontend integration
+- [ ] Final demo
+
+Ҳолати воқеии вазифаҳо дар GitHub Issues ва Pull Requests нав карда мешавад.
+
+## 14. Frontend Repository
+
+https://github.com/muhammadjon-it/linkedin_frontend
+
+## 15. Тестовые аккаунты
+
+Пас аз сохтани seed-данные маълумоти аккаунтҳои тестӣ дар ин қисм илова карда мешавад.
+
+## 16. Муаллифон
+
+- Муҳаммадҷон — Team Lead / Fullstack Developer
+- Ҳабиба — Fullstack Developer
+
+LinkedIn Clone — Educational Project, 2026.
