@@ -95,5 +95,21 @@
     "experience": [],
     "education": [],
     "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "firstName": "Mhammadjon",
+    "lastName": "Pirov",
+    "email": "pirovmhammadjon@gmail.com",
+    "passwordHash": "$2b$12$lV7/9TNbMcKQQ5ZEe9zfNOEIOp1vkWVxEB1E493vrbQ.WcRKpzfaC",
+    "headline": "admin.2010",
+    "location": "",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "skills": [],
+    "createdAt": "2026-12-18T12:39:19.951Z"
   }
 ]
