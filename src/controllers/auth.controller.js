@@ -33,12 +33,13 @@ function publicUser(user) {
 
 // Register
 export async function register(req, res) {
-  const { firstName, lastName, email, password } = req.body ?? {};
+  const { firstName, lastName, email, password, headline = "" } = req.body ?? {};
   const normalizedEmail = normalizeEmail(email);
 
   if (
     typeof firstName !== "string" || !firstName.trim() ||
     typeof lastName !== "string" || !lastName.trim() ||
+    typeof headline !== "string" ||
     !isValidEmail(normalizedEmail) ||
     typeof password !== "string" || password.length < 8 ||
     Buffer.byteLength(password, "utf8") > 72
@@ -54,7 +55,7 @@ export async function register(req, res) {
     lastName: lastName.trim(),
     email: normalizedEmail,
     passwordHash,
-    headline: "",
+    headline: headline.trim(),
     location: "",
     about: "",
     avatarUrl: "",
