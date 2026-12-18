@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "e2ae13b4-4fae-4100-b7d0-71222c347c67",
+    "senderId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "receiverId": "seed-user-1",
+    "status": "pending",
+    "createdAt": "2026-12-18T19:40:27.532Z"
+  },
+  {
+    "id": "f2972ac8-a63d-4ade-b422-2ad33759fa09",
+    "senderId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "receiverId": "seed-user-2",
+    "status": "pending",
+    "createdAt": "2026-12-18T19:40:28.787Z"
+  },
+  {
+    "id": "7fa40e1c-4840-4ce5-bb4c-cbb36ed3a06c",
+    "senderId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "receiverId": "seed-user-3",
+    "status": "pending",
+    "createdAt": "2026-12-18T19:40:30.334Z"
+  },
+  {
+    "id": "88bd0420-f711-48a4-a872-e68ae9ed2c04",
+    "senderId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "receiverId": "seed-user-4",
+    "status": "pending",
+    "createdAt": "2026-12-18T19:40:31.228Z"
+  }
+]

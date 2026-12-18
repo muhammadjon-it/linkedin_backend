@@ -97,6 +97,22 @@
     "createdAt": "2026-12-18T10:33:38.042Z"
   },
   {
+    "id": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "firstName": "Habiba",
+    "lastName": "Berdieva",
+    "email": "hberdieva9@gmail.com",
+    "passwordHash": "$2b$12$cfXAB5r0KyDDdL2BlaOCUOhMK3HfQ8.SA/IWJPDkhWYmyouLLizZe",
+    "headline": "q1w2e3r4",
+    "location": "",
+    "about": "",
+    "avatarUrl": "/uploads/1bb4ce81-eb6e-4a7c-8315-c05882da4b74.png",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "skills": [],
+    "createdAt": "2026-12-18T12:56:02.544Z"
+  },
+  {
     "id": "529484d4-a37b-4c70-867d-83bf8c3ac572",
     "firstName": "Mhammadjon",
     "lastName": "Pirov",
