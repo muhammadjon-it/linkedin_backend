@@ -1,1 +1,99 @@
-[]
+[
+  {
+    "id": "seed-user-1",
+    "firstName": "Мадина",
+    "lastName": "Саидова",
+    "email": "seed1@example.test",
+    "headline": "Backend Developer",
+    "location": "Душанбе",
+    "skills": [
+      "JavaScript",
+      "Node.js",
+      "Express"
+    ],
+    "passwordHash": "$2b$12$Z6bLpB5i9TogARTmvs4T8.yKnQJo.vlYNkM1SPntrUuakipuvZ/dm",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-user-2",
+    "firstName": "Фаридун",
+    "lastName": "Раҳимов",
+    "email": "seed2@example.test",
+    "headline": "Frontend Developer",
+    "location": "Хуҷанд",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "passwordHash": "$2b$12$M6LN77ULr5awbKLKJqx38uFiVNHAU.5Ffhb6PSCqGLtEjTqY67PES",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-user-3",
+    "firstName": "Нилуфар",
+    "lastName": "Алиева",
+    "email": "seed3@example.test",
+    "headline": "UI/UX Designer",
+    "location": "Душанбе",
+    "skills": [
+      "UI Design",
+      "Prototyping"
+    ],
+    "passwordHash": "$2b$12$FTs6b1SX0VL84WK4T/WLEeaFMwE/2yYOPnVred7t8IAYmGeMb8.g.",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-user-4",
+    "firstName": "Сӯҳроб",
+    "lastName": "Каримов",
+    "email": "seed4@example.test",
+    "headline": "QA Engineer",
+    "location": "Бохтар",
+    "skills": [
+      "API Testing",
+      "Postman"
+    ],
+    "passwordHash": "$2b$12$ju97w5OvdTO.AUUqBtEIFexp4m367urknMxkJaxh82.RH5MtFjsB2",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-user-5",
+    "firstName": "Ситора",
+    "lastName": "Назарова",
+    "email": "seed5@example.test",
+    "headline": "Project Coordinator",
+    "location": "Душанбе",
+    "skills": [
+      "Planning",
+      "Communication"
+    ],
+    "passwordHash": "$2b$12$CYNzRM5vrdXGlOu6TXZtOOmdXlt0Ur4gCJiwj3QT1felpulq0T0iC",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  }
+]
