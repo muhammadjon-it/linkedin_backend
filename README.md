@@ -371,7 +371,7 @@ Type: like / comment / request / accepted.
 Сервер номҳои ягона месозад ва дар `avatarUrl` ва `coverUrl` роҳҳои `/uploads/...`-ро нигоҳ медорад. Суратҳо аз суроғаи backend тавассути `express.static` дастрасанд. URL-ҳои пурраи пешина ҳамчун арзишҳои хонданӣ дастгирӣ мешаванд. Папкаи `uploads/` ҳангоми сабти аввал сохта мешавад ва Git онро сарфи назар мекунад.
 
 - Experience дорои `id`, `title`, `company`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `title` ва `company` ҳатмианд.
-- Education дорои `id`, `school`, `degree`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист.
+- Education дорои `id`, `school`, `degree`, `fieldOfStudy`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист. `fieldOfStudy` (ихтисос) ихтиёрист ва сабтҳои пешина метавонанд ин майдонро надошта бошанд.
 - Сервер `id` месозад. Майдонҳои ихтиёрии фиристоданашуда `""` мегиранд. Санаҳо `""`, `YYYY`, `YYYY-MM` ё `YYYY-MM-DD` қабул мекунанд. Санаи оғоз аз санаи анҷом дер шуда наметавонад.
 - `skills` массиви матнҳост. Барои илова ё нест кардан `skill` матни ғайрихолӣ аст. Муқоиса бе фарқи ҳарфи калону хурд анҷом меёбад.
 
@@ -397,6 +397,7 @@ Type: like / comment / request / accepted.
 | `GET /api/users/search?q=...` | `q` — матни ҷустуҷӯ | `200 { users }` |
 | `GET /api/connections` | — | `200 { connections }` |
 | `GET /api/connections/requests` | — | `200 { requests }` |
+| `GET /api/connections/status/:userId` | `userId` — ID-и профил | `200 { connectionsCount, status }` |
 | `POST /api/connections/:userId` | `userId` — ID-и қабулкунанда | `201 { connection }` |
 | `PUT /api/connections/:id/accept` | `id` — ID-и Connection | `200 { connection }` |
 | `PUT /api/connections/:id/decline` | `id` — ID-и Connection | `200 { connection }` |
@@ -405,6 +406,8 @@ Type: like / comment / request / accepted.
 `suggestions` ва `users` массиви профилҳо бо ҳамон шакли `user` мебошанд. `suggestions` худи корбар ва ҷуфтҳои дорои сабти Connection-ро хориҷ мекунад. Search ҳар калимаи `q`-ро дар ном, насаб ё `headline` бе фарқи ҳарфи калону хурд меҷӯяд. `q`-и холӣ `400` медиҳад. Агар натиҷа набошад, `users` массиви холӣ аст.
 
 `connection`, `connections` ва `requests` сабтҳои модели `connections.json`-ро истифода мебаранд. `connections` танҳо робитаҳои `accepted`-и корбари ҷорӣ ва `requests` танҳо дархостҳои воридшудаи `pending`-ро бармегардонанд. Фиристодан ба худ `400`, корбар ё сабти номавҷуд `404` ва дархости такрории ҳамин ҷуфт дар ҳар самт, аз ҷумла дар ҳолати `declined`, `409` медиҳад.
+
+`connectionsCount` ҳамаи робитаҳои `accepted`-и соҳиби профилро мешуморад. `status` муносибати корбари воридшударо бо соҳиби профил муайян мекунад: `none`, `pending` (фиристодашуда), `incoming` (воридшуда), `accepted` ё `declined`.
 
 Танҳо қабулкунанда дархости `pending`-ро қабул ё рад мекунад. Танҳо яке аз ду иштирокчӣ робитаи `accepted`-ро нест мекунад. Ҳуқуқи нокифоя `403` ва ҳолати нодурусти робита `409` медиҳад. Ҳангоми фиристодан ё қабул кардан сервер огоҳӣ месозад. Агар сабти робита муваффақ шавад ва сохтани огоҳӣ хато диҳад, ҷавоб инчунин `warning: "Connection saved, but notification could not be created"` дорад.
 
@@ -417,6 +420,8 @@ Type: like / comment / request / accepted.
 | `POST /api/jobs/:id/apply` | `id` — ID-и ҷойи кор, `coverLetter` ва `cvUrl` — ихтиёрӣ | `201 { application }` |
 
 `job` ва `jobs` сабтҳои `jobs.json`-ро истифода мебаранд. `application` аз `id`, `jobId`, `userId`, `coverLetter`, `cvUrl` ва `createdAt` иборат аст. Сервер ID-ҳо ва вақти сабтро муайян мекунад. Body метавонад холӣ бошад. `coverLetter` ва `cvUrl` матнанд ва арзиши пешфарзашон `""` аст. `cvUrl`-и ғайрихолӣ бояд URL-и пурраи HTTP(S) бе номи корбару парол бошад. Майдонҳои дигар дар body иҷозат надоранд.
+
+Ҳар Job дар ҷавоби GET дорои `applied` аст. Сервер онро аз `applications.json` барои корбари JWT ҳисоб мекунад. Ин майдон дар `jobs.json` сабт намешавад.
 
 Намунаи body барои Apply
 

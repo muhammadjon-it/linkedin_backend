@@ -13,7 +13,7 @@ const profileFields = [
   "firstName", "lastName", "headline", "about", "location",
 ];
 const experienceFields = ["title", "company", "startDate", "endDate", "description"];
-const educationFields = ["school", "degree", "startDate", "endDate", "description"];
+const educationFields = ["school", "degree", "fieldOfStudy", "startDate", "endDate", "description"];
 
 function readEntry(body, fields) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -252,6 +252,7 @@ export async function addEducation(req, res) {
     id: randomUUID(),
     school: data.school,
     degree: data.degree ?? "",
+    fieldOfStudy: data.fieldOfStudy ?? "",
     startDate: data.startDate ?? "",
     endDate: data.endDate ?? "",
     description: data.description ?? "",

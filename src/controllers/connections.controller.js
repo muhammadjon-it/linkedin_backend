@@ -52,6 +52,36 @@ export async function getRequests(req, res) {
   return res.json({ requests });
 }
 
+// Profile connection status
+export async function getConnectionStatus(req, res) {
+  const userId = req.params.userId;
+  const users = await readData("users");
+
+  if (!users.some((user) => user.id === req.userId)) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+
+  if (!users.some((user) => user.id === userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const connections = await readData("connections");
+  const connectionsCount = connections.filter(
+    (item) => item.status === "accepted" && isParticipant(item, userId),
+  ).length;
+  const connection = userId === req.userId ? undefined : connections.find(
+    (item) => isParticipant(item, req.userId) && isParticipant(item, userId),
+  );
+
+  let status = connection?.status ?? "none";
+  if (connection?.status === "pending" && connection.receiverId === req.userId) {
+    status = "incoming";
+  }
+
+  res.set("Cache-Control", "private, no-store");
+  return res.json({ connectionsCount, status });
+}
+
 // Send
 export async function sendRequest(req, res) {
   const senderId = req.userId;

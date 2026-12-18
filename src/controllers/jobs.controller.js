@@ -28,7 +28,16 @@ export async function getJobs(req, res) {
   }
 
   const jobs = await readData("jobs");
-  return res.json({ jobs });
+  const applications = await readData("applications");
+  const appliedJobIds = new Set(
+    applications
+      .filter((item) => item.userId === req.userId)
+      .map((item) => item.jobId),
+  );
+
+  return res.set("Cache-Control", "private, no-store").json({
+    jobs: jobs.map((job) => ({ ...job, applied: appliedJobIds.has(job.id) })),
+  });
 }
 
 export async function getJob(req, res) {
@@ -43,7 +52,14 @@ export async function getJob(req, res) {
     return res.status(404).json({ message: "Job not found" });
   }
 
-  return res.json({ job });
+  const applications = await readData("applications");
+  const applied = applications.some(
+    (item) => item.jobId === job.id && item.userId === req.userId,
+  );
+
+  return res.set("Cache-Control", "private, no-store").json({
+    job: { ...job, applied },
+  });
 }
 
 // Apply
