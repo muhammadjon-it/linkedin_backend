@@ -345,6 +345,85 @@ Type: like / comment / request / accepted.
 }
 ```
 
+### Шартномаи Profile, Network, Search ва Jobs
+
+Дархостҳо JWT-и корбари мавҷударо тавассути `Authorization: Bearer TOKEN` талаб мекунанд. Дархости дорои body бо `Content-Type: application/json` фиристода мешавад. Хатогиҳо ҷавоби `{ "message": "..." }` доранд. Token-и ғоиб ё нодуруст `401` медиҳад.
+
+#### Profile
+
+| Метод ва endpoint | Body ё параметр | Ҷавоби муваффақ |
+|---|---|---|
+| `GET /api/users/:id` | `id` — ID-и корбар | `200 { user }` |
+| `PUT /api/users/me` | Майдонҳои профили худ | `200 { user }` |
+| `POST /api/users/me/experience` | Майдонҳои Experience | `201 { user }` |
+| `PUT /api/users/me/experience/:expId` | `expId` — ID-и Experience, body — майдонҳои тағйирёбанда | `200 { user }` |
+| `DELETE /api/users/me/experience/:expId` | `expId` — ID-и Experience | `200 { user }` |
+| `POST /api/users/me/education` | Майдонҳои Education | `201 { user }` |
+| `DELETE /api/users/me/education/:eduId` | `eduId` — ID-и Education | `200 { user }` |
+| `POST /api/users/me/skills` | `{"skill":"JavaScript"}` | `201 { user }` |
+| `DELETE /api/users/me/skills` | `{"skill":"JavaScript"}` | `200 { user }` |
+
+`user` дар ин бахш майдонҳои модели `users.json`-ро бе `email` ва `passwordHash` дорад. Дар `PUT /api/users/me` ақаллан яке аз `firstName`, `lastName`, `headline`, `about`, `location`, `avatarUrl`, `coverUrl` фиристода мешавад. Арзишҳо матнанд. `firstName` ва `lastName` ҳангоми тағйир бояд холӣ набошанд. `avatarUrl` ва `coverUrl` метавонанд URL-и пурраи HTTP(S) бе номи корбару парол ё `""` барои пок кардани URL бошанд.
+
+- Experience дорои `id`, `title`, `company`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `title` ва `company` ҳатмианд.
+- Education дорои `id`, `school`, `degree`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист.
+- Сервер `id` месозад. Майдонҳои ихтиёрии фиристоданашуда `""` мегиранд. Санаҳо `""`, `YYYY`, `YYYY-MM` ё `YYYY-MM-DD` қабул мекунанд. Санаи оғоз аз санаи анҷом дер шуда наметавонад.
+- `skills` массиви матнҳост. Барои илова ё нест кардан `skill` матни ғайрихолӣ аст. Муқоиса бе фарқи ҳарфи калону хурд анҷом меёбад.
+
+Намунаи body барои илова кардани Experience
+
+```json
+{
+  "title": "Backend Developer",
+  "company": "Example",
+  "startDate": "2024-06",
+  "endDate": "",
+  "description": "Таҳияи REST API"
+}
+```
+
+Маълумоти нодуруст `400`, ID ё сабти мавҷуднабуда `404` ва skill-и такрорӣ `409` медиҳад.
+
+#### Network ва Search
+
+| Метод ва endpoint | Параметр | Ҷавоби муваффақ |
+|---|---|---|
+| `GET /api/users/suggestions` | — | `200 { suggestions }` |
+| `GET /api/users/search?q=...` | `q` — матни ҷустуҷӯ | `200 { users }` |
+| `GET /api/connections` | — | `200 { connections }` |
+| `GET /api/connections/requests` | — | `200 { requests }` |
+| `POST /api/connections/:userId` | `userId` — ID-и қабулкунанда | `201 { connection }` |
+| `PUT /api/connections/:id/accept` | `id` — ID-и Connection | `200 { connection }` |
+| `PUT /api/connections/:id/decline` | `id` — ID-и Connection | `200 { connection }` |
+| `DELETE /api/connections/:id` | `id` — ID-и Connection | `200 { "message": "Connection removed" }` |
+
+`suggestions` ва `users` массиви профилҳо бо ҳамон шакли `user` мебошанд. `suggestions` худи корбар ва ҷуфтҳои дорои сабти Connection-ро хориҷ мекунад. Search ҳар калимаи `q`-ро дар ном, насаб ё `headline` бе фарқи ҳарфи калону хурд меҷӯяд. `q`-и холӣ `400` медиҳад. Агар натиҷа набошад, `users` массиви холӣ аст.
+
+`connection`, `connections` ва `requests` сабтҳои модели `connections.json`-ро истифода мебаранд. `connections` танҳо робитаҳои `accepted`-и корбари ҷорӣ ва `requests` танҳо дархостҳои воридшудаи `pending`-ро бармегардонанд. Фиристодан ба худ `400`, корбар ё сабти номавҷуд `404` ва дархости такрории ҳамин ҷуфт дар ҳар самт, аз ҷумла дар ҳолати `declined`, `409` медиҳад.
+
+Танҳо қабулкунанда дархости `pending`-ро қабул ё рад мекунад. Танҳо яке аз ду иштирокчӣ робитаи `accepted`-ро нест мекунад. Ҳуқуқи нокифоя `403` ва ҳолати нодурусти робита `409` медиҳад. Ҳангоми фиристодан ё қабул кардан сервер огоҳӣ месозад. Агар сабти робита муваффақ шавад ва сохтани огоҳӣ хато диҳад, ҷавоб инчунин `warning: "Connection saved, but notification could not be created"` дорад.
+
+#### Jobs
+
+| Метод ва endpoint | Body ё параметр | Ҷавоби муваффақ |
+|---|---|---|
+| `GET /api/jobs` | — | `200 { jobs }` |
+| `GET /api/jobs/:id` | `id` — ID-и ҷойи кор | `200 { job }` |
+| `POST /api/jobs/:id/apply` | `id` — ID-и ҷойи кор, `coverLetter` ва `cvUrl` — ихтиёрӣ | `201 { application }` |
+
+`job` ва `jobs` сабтҳои `jobs.json`-ро истифода мебаранд. `application` аз `id`, `jobId`, `userId`, `coverLetter`, `cvUrl` ва `createdAt` иборат аст. Сервер ID-ҳо ва вақти сабтро муайян мекунад. Body метавонад холӣ бошад. `coverLetter` ва `cvUrl` матнанд ва арзиши пешфарзашон `""` аст. `cvUrl`-и ғайрихолӣ бояд URL-и пурраи HTTP(S) бе номи корбару парол бошад. Майдонҳои дигар дар body иҷозат надоранд.
+
+Намунаи body барои Apply
+
+```json
+{
+  "coverLetter": "Мехоҳам ба ин вазифа дархост диҳам.",
+  "cvUrl": "https://example.com/cv.pdf"
+}
+```
+
+Body-и нодуруст `400`, ҷойи кори номавҷуд `404` ва Apply-и такрории ҳамон корбар ба ҳамон ҷойи кор `409` медиҳад.
+
 ## 9. Вобастагии байни Developer-ҳо
 
 Ҳабиба метавонад users.json ва connections.json-ро тавассути helper-и умумӣ хонад.
