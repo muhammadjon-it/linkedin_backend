@@ -95,5 +95,21 @@
     "experience": [],
     "education": [],
     "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "firstName": "Habiba",
+    "lastName": "Berdieva",
+    "email": "hberdieva9@gmail.com",
+    "passwordHash": "$2b$12$cfXAB5r0KyDDdL2BlaOCUOhMK3HfQ8.SA/IWJPDkhWYmyouLLizZe",
+    "headline": "q1w2e3r4",
+    "location": "",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [],
+    "education": [],
+    "skills": [],
+    "createdAt": "2026-12-18T12:56:02.544Z"
   }
 ]
