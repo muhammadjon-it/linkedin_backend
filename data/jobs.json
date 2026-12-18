@@ -1,1 +1,110 @@
-[]
+[
+  {
+    "id": "seed-job-1",
+    "title": "Junior Backend Developer",
+    "company": "NavCode",
+    "location": "Душанбе",
+    "type": "Full-time",
+    "description": "Сохтан ва нигоҳдории endpoint-ҳои REST барои барномаи дохилии ширкат.",
+    "requirements": [
+      "JavaScript",
+      "Node.js",
+      "Express"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-2",
+    "title": "Frontend Developer",
+    "company": "Sugd Digital",
+    "location": "Хуҷанд",
+    "type": "Full-time",
+    "description": "Таҳияи саҳифаҳои мувофиқ ба телефон ва пайваст кардани онҳо ба API.",
+    "requirements": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-3",
+    "title": "QA Intern",
+    "company": "Zarafshon Labs",
+    "location": "Душанбе",
+    "type": "Internship",
+    "description": "Таҳияи ҳолатҳои санҷишӣ ва санҷидани дархостҳои API дар Postman.",
+    "requirements": [
+      "Postman",
+      "HTTP",
+      "Bug Reporting"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-4",
+    "title": "UI/UX Designer",
+    "company": "Ravshan Studio",
+    "location": "Душанбе",
+    "type": "Part-time",
+    "description": "Тарҳрезии шаклҳо ва прототипҳо барои барномаи ҷустуҷӯи кор.",
+    "requirements": [
+      "Prototyping",
+      "User Research"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-5",
+    "title": "Technical Support Specialist",
+    "company": "Vakhsh Soft",
+    "location": "Бохтар",
+    "type": "Full-time",
+    "description": "Посух ба дархостҳои корбарон ва сабти масъалаҳои такроршаванда барои гурӯҳи техникӣ.",
+    "requirements": [
+      "Troubleshooting",
+      "Communication"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-6",
+    "title": "Project Coordinator",
+    "company": "Pamir Works",
+    "location": "Хоруғ",
+    "type": "Full-time",
+    "description": "Тартиб додани нақшаи кор ва ҳамоҳанг кардани вазифаҳои гурӯҳи маҳсулот.",
+    "requirements": [
+      "Planning",
+      "Documentation"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-7",
+    "title": "Technical Writer",
+    "company": "Somon Docs",
+    "location": "Душанбе",
+    "type": "Part-time",
+    "description": "Навиштани дастури истифода ва намунаҳои дархост барои API.",
+    "requirements": [
+      "Technical Writing",
+      "REST API"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  },
+  {
+    "id": "seed-job-8",
+    "title": "Web Developer Intern",
+    "company": "Istaravshan Web",
+    "location": "Истаравшан",
+    "type": "Internship",
+    "description": "Такмил додани саҳифаҳои веб ва ислоҳи хатогиҳо бо роҳнамоии developer.",
+    "requirements": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "createdAt": "2026-12-18T10:33:38.042Z"
+  }
+]
