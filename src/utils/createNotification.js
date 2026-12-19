@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "./db.js";
 
-const types = ["like", "comment", "request", "accepted", "message"];
+const types = ["like", "comment", "request", "accepted", "message", "repost"];
 
 // Notification
 export async function createNotification({ userId, type, fromUserId, postId, eventKey, messageId, conversationId }) {

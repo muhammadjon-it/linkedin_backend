@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
 import { notifyAfterSave } from "../utils/createNotification.js";
 import { normalizeImageUrl } from "../utils/imageUrl.js";
+import { publishPostMedia, removePostMedia } from "../utils/postMedia.js";
 
 // Helper: safe author info (no passwordHash)
 function getAuthor(users, authorId) {
@@ -23,19 +24,25 @@ function getAuthor(users, authorId) {
 
 // Helper: build post object for frontend
 function formatPost(post, users, comments, myId) {
+  const { saves = [], reposts = [], media = [], ...original } = post;
   return {
-    ...post,
+    ...original,
+    media,
     author: getAuthor(users, post.authorId),
     likesCount: post.likes.length,
     likedByMe: post.likes.includes(myId),
     commentsCount: comments.filter((c) => c.postId === post.id).length,
+    reposts: reposts.map((repost) => ({ ...repost, user: getAuthor(users, repost.userId) })),
+    repostCount: reposts.length,
+    repostedByMe: reposts.some((repost) => repost.userId === myId),
+    savedByMe: saves.some((save) => save.userId === myId),
   };
 }
 
 // Helper: validation, returns error message or empty string
-function validatePost(text, imageUrl) {
-  if (typeof text !== "string" || text.trim() === "") {
-    return "Post text is required";
+function validatePost(text, imageUrl, hasMedia) {
+  if (typeof text !== "string") {
+    return "Post text must be a string";
   }
 
   if (text.trim().length > 3000) {
@@ -46,7 +53,81 @@ function validatePost(text, imageUrl) {
     return "Use a valid HTTP or HTTPS image URL";
   }
 
+  if (text.trim() === "" && !imageUrl && !hasMedia) {
+    return "Write something or add a photo or video";
+  }
+
   return "";
+}
+
+// Cleanup
+function mediaUrlPath(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value, "http://localhost");
+    return decodeURIComponent(url.pathname).toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+async function cleanMedia(media) {
+  if (!media.length) return;
+
+  try {
+    await saveData("posts", async (posts) => {
+      const inUse = new Set();
+      for (const post of posts) {
+        for (const item of post.media ?? []) inUse.add(item.url.toLowerCase());
+        inUse.add(mediaUrlPath(post.imageUrl));
+      }
+
+      const users = await readData("users");
+      for (const user of users) {
+        inUse.add(mediaUrlPath(user.avatarUrl));
+        inUse.add(mediaUrlPath(user.coverUrl));
+      }
+
+      await removePostMedia(media.filter((item) => !inUse.has(item.url.toLowerCase())));
+      return false;
+    });
+  } catch (error) {
+    console.error("Post media cleanup failed:", error.code || error.name);
+  }
+}
+
+async function discardMedia(media) {
+  if (!media.length) return;
+  try {
+    await removePostMedia(media);
+  } catch (error) {
+    console.error("Post media rollback failed:", error.code || error.name);
+  }
+}
+
+// Upload access
+export async function checkUploadAccess(req, res, next) {
+  if (!req.is("multipart/form-data")) return next();
+
+  try {
+    const users = await readData("users");
+    if (!users.some((user) => user.id === req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+
+    if (req.params.id) {
+      const posts = await readData("posts");
+      const post = posts.find((item) => item.id === req.params.id);
+      if (!post) return res.status(404).json({ message: "Post not found" });
+      if (post.authorId !== req.userId) {
+        return res.status(403).json({ message: "You can edit only your own post" });
+      }
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 // Get all posts (newest first)
@@ -64,7 +145,7 @@ export async function getPosts(req, res, next) {
       formatPost(post, users, comments, req.userId)
     );
 
-    res.json(result);
+    res.set("Cache-Control", "private, no-store").json(result);
   } catch (error) {
     next(error);
   }
@@ -72,12 +153,16 @@ export async function getPosts(req, res, next) {
 
 // Create post
 export async function createPost(req, res, next) {
+  let media = [];
+  let committed = false;
+
   try {
-    const { text, imageUrl } = req.body || {};
+    const { text = "", imageUrl } = req.body || {};
+    const staged = req.postMedia;
 
     // Validation
     const url = imageUrl === undefined ? undefined : normalizeImageUrl(imageUrl);
-    const message = validatePost(text, url);
+    const message = validatePost(text, url, Boolean(staged?.length));
     if (message) {
       return res.status(400).json({ message });
     }
@@ -87,41 +172,61 @@ export async function createPost(req, res, next) {
       return res.status(401).json({ message: "Invalid token" });
     }
 
+    if (staged) media = await publishPostMedia(staged);
+    if (res.destroyed) return;
+
     const now = new Date().toISOString();
     const newPost = {
       id: randomUUID(),
       authorId: req.userId,
       text: text.trim(),
-      imageUrl: url || "",
+      imageUrl: media.length ? "" : url || "",
+      media,
       likes: [],
       createdAt: now,
       updatedAt: now,
     };
 
     // Save
-    await saveData("posts", (posts) => {
+    committed = await saveData("posts", (posts) => {
+      if (res.destroyed) return false;
       posts.push(newPost);
+      return true;
     });
-
-    res.status(201).json(formatPost(newPost, users, [], req.userId));
+    if (committed && !res.destroyed) res.status(201).json(formatPost(newPost, users, [], req.userId));
   } catch (error) {
     next(error);
+  } finally {
+    if (!committed) await discardMedia(media);
+    await req.finishPostMedia?.();
   }
 }
 
 // Update own post
 export async function updatePost(req, res, next) {
+  let media = [];
+  let committed = false;
   try {
-    const { text, imageUrl } = req.body || {};
+    const { text = "", imageUrl, keepMediaIds } = req.body || {};
+    const staged = req.postMedia;
 
     // Validation
     const url = imageUrl === undefined ? undefined : normalizeImageUrl(imageUrl);
-    const message = validatePost(text, url);
+    const message = validatePost(text, url, true);
     if (message) {
       return res.status(400).json({ message });
     }
 
-    // Check post and owner
+    if (keepMediaIds !== undefined && (
+      !Array.isArray(keepMediaIds) || keepMediaIds.length > 10 ||
+      keepMediaIds.some((id) => typeof id !== "string") ||
+      new Set(keepMediaIds).size !== keepMediaIds.length ||
+      url !== undefined || staged
+    )) {
+      return res.status(400).json({ message: "Invalid retained media list" });
+    }
+
+    // Ownership
     const allPosts = await readData("posts");
     const found = allPosts.find((p) => p.id === req.params.id);
 
@@ -134,32 +239,68 @@ export async function updatePost(req, res, next) {
     }
 
     const [users, comments] = await Promise.all([readData("users"), readData("comments")]);
+    if (staged) media = await publishPostMedia(staged);
 
     // Update
-    let updated = null;
+    let removedMedia = [];
+    let failure = null;
 
-    await saveData("posts", (posts) => {
+    const updated = await saveData("posts", (posts) => {
+      if (res.destroyed) return false;
       const post = posts.find((p) => p.id === req.params.id);
 
       if (!post) {
+        failure = { status: 404, message: "Post not found" };
+        return false;
+      }
+
+      if (post.authorId !== req.userId) {
+        failure = { status: 403, message: "You can edit only your own post" };
+        return false;
+      }
+
+      const previous = post.media ?? [];
+      let nextMedia = previous;
+      let nextUrl = post.imageUrl || "";
+      if (staged || url !== undefined) {
+        nextMedia = media;
+        nextUrl = url || "";
+      } else if (keepMediaIds !== undefined) {
+        nextMedia = previous.filter((item) => keepMediaIds.includes(item.id));
+        if (nextMedia.length !== keepMediaIds.length) {
+          failure = { status: 400, message: "One or more retained files are no longer on this post" };
+          return false;
+        }
+        nextUrl = "";
+      }
+
+      const contentError = validatePost(text, nextUrl, nextMedia.length > 0);
+      if (contentError) {
+        failure = { status: 400, message: contentError };
         return false;
       }
 
       post.text = text.trim();
-      if (url !== undefined) {
-        post.imageUrl = url;
-      }
+      post.imageUrl = nextUrl;
+      post.media = nextMedia;
       post.updatedAt = new Date().toISOString();
-      updated = post;
+      removedMedia = previous.filter((item) => !nextMedia.some((next) => next.id === item.id));
+      return post;
     });
 
     if (!updated) {
-      return res.status(404).json({ message: "Post not found" });
+      if (failure && !res.destroyed) return res.status(failure.status).json({ message: failure.message });
+      return;
     }
 
-    res.json(formatPost(updated, users, comments, req.userId));
+    committed = true;
+    await cleanMedia(removedMedia);
+    if (!res.destroyed) res.json(formatPost(updated, users, comments, req.userId));
   } catch (error) {
     next(error);
+  } finally {
+    if (!committed) await discardMedia(media);
+    await req.finishPostMedia?.();
   }
 }
 
@@ -186,11 +327,14 @@ export async function deletePost(req, res, next) {
       if (index === -1) {
         return false;
       }
-      posts.splice(index, 1);
-      return true;
+      if (posts[index].authorId !== req.userId) return false;
+      const [post] = posts.splice(index, 1);
+      return post;
     });
 
     if (!removed) return res.status(404).json({ message: "Post not found" });
+
+    await cleanMedia(removed.media ?? []);
 
     // Comments
     try {
@@ -206,6 +350,136 @@ export async function deletePost(req, res, next) {
     }
 
     return res.json({ message: "Post deleted" });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Saved posts
+export async function getSavedPosts(req, res, next) {
+  try {
+    const [posts, users, comments] = await Promise.all([
+      readData("posts"), readData("users"), readData("comments"),
+    ]);
+    if (!getAuthor(users, req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+
+    const saved = posts
+      .map((post) => ({ post, save: post.saves?.find((item) => item.userId === req.userId) }))
+      .filter(({ save }) => save)
+      .sort((a, b) => new Date(b.save.savedAt) - new Date(a.save.savedAt))
+      .map(({ post }) => formatPost(post, users, comments, req.userId));
+
+    res.set("Cache-Control", "private, no-store").json(saved);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function changeSavedPost(req, res, next, shouldSave) {
+  try {
+    const [users, comments] = await Promise.all([readData("users"), readData("comments")]);
+    if (!getAuthor(users, req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+
+    let post;
+    await saveData("posts", (posts) => {
+      post = posts.find((item) => item.id === req.params.id);
+      if (!post) return false;
+
+      const saves = post.saves ?? [];
+      const saved = saves.some((item) => item.userId === req.userId);
+      if (saved === shouldSave) return false;
+
+      post.saves = shouldSave
+        ? [...saves, { userId: req.userId, savedAt: new Date().toISOString() }]
+        : saves.filter((item) => item.userId !== req.userId);
+    });
+
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    res.set("Cache-Control", "private, no-store").json(formatPost(post, users, comments, req.userId));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function savePost(req, res, next) {
+  return changeSavedPost(req, res, next, true);
+}
+
+export function unsavePost(req, res, next) {
+  return changeSavedPost(req, res, next, false);
+}
+
+// Repost
+export async function repostPost(req, res, next) {
+  try {
+    const { text = "" } = req.body || {};
+    if (typeof text !== "string" || text.trim().length > 3000) {
+      return res.status(400).json({ message: "Repost text must be a string up to 3000 characters" });
+    }
+
+    const [users, comments] = await Promise.all([readData("users"), readData("comments")]);
+    if (!getAuthor(users, req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+
+    let post;
+    const added = await saveData("posts", (posts) => {
+      post = posts.find((item) => item.id === req.params.id);
+      if (!post) return false;
+
+      const reposts = post.reposts ?? [];
+      if (reposts.some((item) => item.userId === req.userId)) return false;
+      post.reposts = [...reposts, {
+        id: randomUUID(),
+        userId: req.userId,
+        text: text.trim(),
+        createdAt: new Date().toISOString(),
+      }];
+      return true;
+    });
+
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const notification = added && post.authorId !== req.userId
+      ? await notifyAfterSave({
+        userId: post.authorId,
+        type: "repost",
+        fromUserId: req.userId,
+        postId: post.id,
+        eventKey: "repost:" + post.id + ":" + req.userId,
+      }, "Repost saved, but notification could not be created")
+      : {};
+
+    res.status(added ? 201 : 200).set("Cache-Control", "private, no-store")
+      .json({ ...formatPost(post, users, comments, req.userId), ...notification });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function undoRepost(req, res, next) {
+  try {
+    const [users, comments] = await Promise.all([readData("users"), readData("comments")]);
+    if (!getAuthor(users, req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+
+    let post;
+    await saveData("posts", (posts) => {
+      post = posts.find((item) => item.id === req.params.id);
+      if (!post) return false;
+
+      const reposts = post.reposts ?? [];
+      const remaining = reposts.filter((item) => item.userId !== req.userId);
+      if (remaining.length === reposts.length) return false;
+      post.reposts = remaining;
+    });
+
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    res.set("Cache-Control", "private, no-store").json(formatPost(post, users, comments, req.userId));
   } catch (error) {
     next(error);
   }

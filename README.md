@@ -262,6 +262,19 @@ POST матни `query` ва `targetUserId`-и ихтиёриро қабул м�
 | POST | /api/posts/:id/like |
 | GET | /api/posts/:id/comments |
 | POST | /api/posts/:id/comments |
+| GET | /api/posts/saved |
+| POST | /api/posts/:id/repost |
+| DELETE | /api/posts/:id/repost |
+| PUT | /api/posts/:id/save |
+| DELETE | /api/posts/:id/save |
+
+`POST /api/posts` ва `PUT /api/posts/:id` ҳам JSON ва ҳам `multipart/form-data` қабул мекунанд. Барои multipart `?mediaType=image` ё `?mediaType=video`, майдони `text` ва файлҳо бо номи `media` истифода мешаванд. Ҳадди файлҳо 10 сурат (JPG, JPEG, PNG ё WebP то 5 MiB барои ҳар файл) ё як видео (MP4 ё WebM то 50 MiB) аст. Ҳадди умумии файлҳо 50 MiB аст. То ду upload-и ҳамзамон барои ҳар раванди Backend иҷозат дода мешавад. Баъди `429` ирсолро аз нав кӯшиш кунед. Сатри матн метавонад холӣ бошад, агар пост media дошта бошад.
+
+Дар JSON `imageUrl` барои муштариёни мавҷуда дастгирӣ мешавад. Ҳангоми Edit матн бе `imageUrl` ё `keepMediaIds` тасвирҳои ҷориро нигоҳ медорад. `keepMediaIds` рӯйхати ID-и файлҳои нигоҳдошташаванда аст. Рӯйхати `[]` ҳамаи media-ро хориҷ мекунад. Multipart ё `imageUrl`-и ошкоро маҷмӯи ҷориро иваз мекунад. Пости таҳриршуда бояд матн ё media дошта бошад. Танҳо муаллиф метавонад файлҳоро иваз кунад ё постро нест кунад.
+
+`POST /api/posts/:id/repost` матни ихтиёрии `{ "text": "..." }`-ро қабул мекунад. Барои repost-и оддӣ `{}` фиристед. Як Repost барои як корбар ва як пост нигоҳ дошта мешавад. Такрори дархост сабти дуюм намесозад. `PUT` ва `DELETE`-и Save низ такроршавандаанд. Мутацияҳо пости форматшударо бармегардонанд. Дар ҷавоб `media`, `reposts`, `repostCount`, `repostedByMe` ва `savedByMe` мавҷуданд. `GET /api/posts/saved` танҳо постҳои нигоҳдоштаи соҳиби JWT-ро бо навтарин Save аввал бармегардонад. `saves` ва ID-и корбарони Save-карда дар ҷавоб нестанд.
+
+Media-и боршуда бо `/uploads/posts/...` аз Backend дастрас аст ва видеоҳо HTTP Range-ро дастгирӣ мекунанд. Repost ва Saved ба media-и пости аслӣ такя мекунанд. Ҳангоми ҳазфи пост Repost ва Save-и он ҳам нест мешаванд. Агар сохтани огоҳии Repost ноком шавад, сервер Repost-и сабтшударо бо `warning` бармегардонад.
 
 ### Messaging — Ҳабиба
 
@@ -299,7 +312,10 @@ createdAt
 
 ```text
 id, authorId, text, imageUrl,
-likes[], createdAt, updatedAt
+likes[], createdAt, updatedAt,
+media[]? { id, type, url, mimeType, size },
+reposts[]? { id, userId, text, createdAt },
+saves[]? { userId, savedAt }
 ```
 
 ### comments.json
@@ -345,7 +361,7 @@ id, userId, type, fromUserId,
 postId?, messageId?, conversationId?, read, createdAt
 ```
 
-Type: like / comment / request / accepted / message.
+Type: like / comment / request / accepted / message / repost.
 
 Номи майдонҳо бе мувофиқа тағйир дода нашавад.
 
@@ -617,6 +633,8 @@ node src/seed.js
 ### Backup ва барқарорсозӣ
 
 Пеш аз backup, restore ё барқарор кардани lock ҳамаи writer-ҳо, аз ҷумла Backend ва seed-ро боздоред. Нусхаи маълумот ва upload дар як директория сабт мешавад. Restore нусхаро ба **директорияи нави холӣ** месозад. Барои гузариш ба restore аввал онро дар муҳити ҷудогона санҷед, баъд DATA_DIR ва UPLOADS_DIR-ро танзим кунед.
+
+Backup ҳам файлҳои мавҷудаи Profile ва ҳам `uploads/posts/`-ро мегирад. Директорияҳои муваққатии `.post-stage-*` қисми нусха нестанд. Сабти JSON ва навишти media дар диск амалиёти алоҳидаанд. Қатъи ногаҳонии раванд метавонад файли бе истинод гузорад. Барои нигоҳдории дарозмуддат дар production ҳам `DATA_DIR` ва ҳам `UPLOADS_DIR`-ро дар диски пойдор ҷойгир кунед.
 
 ```text
 node src/storageBackup.js backup D:/backups/linkedin-snapshot --offline

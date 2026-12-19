@@ -26,5 +26,54 @@
     "receiverId": "seed-user-4",
     "status": "pending",
     "createdAt": "2026-12-18T19:40:31.228Z"
+  },
+  {
+    "id": "c2f13bdb-9049-4fdb-9760-30105d8edff1",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "status": "accepted",
+    "createdAt": "2026-12-19T06:44:40.589Z"
+  },
+  {
+    "id": "8f702036-ec7f-48e7-ad97-1bb7dbb676ce",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "seed-user-5",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:19:45.285Z"
+  },
+  {
+    "id": "ff022b79-343d-48ca-89ef-119e381379f2",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "seed-user-1",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:19:52.493Z"
+  },
+  {
+    "id": "fde1c7c2-8ab6-469e-9285-7e13bfb1e112",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "seed-user-2",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:19:53.685Z"
+  },
+  {
+    "id": "1adadacb-464b-4dc3-a3de-5d265e04bf24",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "seed-user-4",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:19:57.325Z"
+  },
+  {
+    "id": "63eaef27-a9f3-4324-9fb7-99b2f4be6db7",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:19:58.554Z"
+  },
+  {
+    "id": "fb4702a0-c9d9-40a0-9ba3-98a88066c303",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "seed-user-3",
+    "status": "pending",
+    "createdAt": "2026-12-19T07:20:00.144Z"
   }
 ]

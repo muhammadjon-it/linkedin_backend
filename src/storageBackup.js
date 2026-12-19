@@ -4,6 +4,7 @@ import { copyFile, mkdir, readdir, readFile, realpath, writeFile } from "node:fs
 import { join } from "node:path";
 import { canonicalPath, dataDirectory, isInside, pathsOverlap, uploadsDirectory } from "./config.js";
 import { dataFiles, recoverStaleLocks } from "./utils/db.js";
+import { stagingDirectoryName } from "./utils/postMedia.js";
 
 // Data
 async function copyData(source, target) {
@@ -32,6 +33,18 @@ async function copyUploads(source, target) {
   }
 
   for (const file of files) {
+    if (file.isDirectory() && stagingDirectoryName.test(file.name)) continue;
+    if (file.isDirectory() && file.name === "posts") {
+      const posts = join(source, "posts");
+      const targetPosts = join(target, "posts");
+      await mkdir(targetPosts);
+      const media = await readdir(posts, { withFileTypes: true });
+      for (const item of media) {
+        if (!item.isFile()) throw new Error("Post uploads must contain regular files");
+        await copyFile(join(posts, item.name), join(targetPosts, item.name));
+      }
+      continue;
+    }
     if (!file.isFile()) throw new Error("Uploads must contain regular files");
     await copyFile(join(source, file.name), join(target, file.name));
   }

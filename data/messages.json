@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "id": "65beb163-13c3-4174-bae4-2bf47d0d2ff4",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "text": "hello",
+    "read": true,
+    "createdAt": "2026-12-19T06:45:39.205Z"
+  },
+  {
+    "id": "6dd9f54e-e1d0-400c-8be9-7d7d44f98d7b",
+    "senderId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "receiverId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "text": "hi",
+    "read": true,
+    "createdAt": "2026-12-19T06:46:00.289Z"
+  },
+  {
+    "id": "de264cf2-d080-433a-8a8f-576b0416829b",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "text": "i am good",
+    "read": true,
+    "createdAt": "2026-12-19T06:46:13.027Z"
+  },
+  {
+    "id": "d8f9620c-3091-4059-831e-a46adb67ef11",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "text": "are you good",
+    "read": true,
+    "createdAt": "2026-12-19T06:46:18.455Z"
+  },
+  {
+    "id": "eb846488-d2ad-4561-a6e2-c7181604d391",
+    "senderId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "receiverId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "text": "yess thansks",
+    "read": true,
+    "createdAt": "2026-12-19T06:46:30.510Z"
+  },
+  {
+    "id": "e68ce646-6704-4d98-83b1-88b60c6e44b4",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "text": "goodbay",
+    "read": true,
+    "createdAt": "2026-12-19T06:46:41.911Z"
+  },
+  {
+    "id": "1c111499-2e27-4c2e-a285-0017ead0a6ac",
+    "senderId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "receiverId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "text": "hello",
+    "read": true,
+    "createdAt": "2026-12-19T07:16:54.217Z"
+  },
+  {
+    "id": "42c0790b-d75a-4b41-a22d-3816cb5ada5c",
+    "senderId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "receiverId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "text": "hii",
+    "read": true,
+    "createdAt": "2026-12-19T07:17:08.227Z"
+  },
+  {
+    "id": "b4694fb2-610a-47d9-b165-a55f628a20cb",
+    "senderId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "receiverId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "text": "sallo",
+    "read": true,
+    "createdAt": "2026-12-19T07:17:17.008Z"
+  }
+]
