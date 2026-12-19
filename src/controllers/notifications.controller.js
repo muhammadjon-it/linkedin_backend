@@ -33,7 +33,9 @@ export async function getNotifications(req, res, next) {
     // Add sender info for the frontend
     const notifications = mine.map((n) => {
       const fromUser = users.find((u) => u.id === n.fromUserId);
-      return { ...n, fromUser: fromUser ? getUserInfo(fromUser) : null };
+      const notification = { ...n };
+      delete notification.eventKey;
+      return { ...notification, fromUser: fromUser ? getUserInfo(fromUser) : null };
     });
 
     const unreadCount = mine.filter((n) => !n.read).length;

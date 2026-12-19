@@ -16,6 +16,11 @@ export default function errorHandler(error, req, res, next) {
     return res.status(503).json({ message: "Data file is busy" });
   }
 
+  if (error.code === "DATA_INVALID") {
+    console.error("Invalid JSON data:", error.code);
+    return res.status(500).json({ message: "Data is temporarily unavailable" });
+  }
+
   console.error(error.code || error.name || "Error");
   return res.status(500).json({ message: "Internal server error" });
 }

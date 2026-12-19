@@ -41,7 +41,7 @@ export async function register(req, res) {
     typeof lastName !== "string" || !lastName.trim() ||
     typeof headline !== "string" ||
     !isValidEmail(normalizedEmail) ||
-    typeof password !== "string" || password.length < 8 ||
+    typeof password !== "string" || Array.from(password).length < 6 ||
     Buffer.byteLength(password, "utf8") > 72
   ) {
     return res.status(400).json({ message: "Invalid registration data" });

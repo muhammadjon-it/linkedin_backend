@@ -38,13 +38,19 @@ npm install
 ```env
 PORT=4000
 JWT_SECRET=your_local_secret
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+DATA_DIR=data
+UPLOADS_DIR=uploads
 ```
 
 Барои оғоз:
 
 ```bash
+node src/seed.js
 npm run dev
 ```
+
+Seed барои муҳити таълимӣ аст. Он танҳо сабти намерасидаро илова мекунад. Барои оғоз бе nodemon аз `npm start` истифода баред.
 
 API:
 
@@ -230,6 +236,21 @@ README.md
 | GET | /api/jobs/:id |
 | POST | /api/jobs/:id/apply |
 
+### Search History — Муҳаммадҷон
+
+| Method | Endpoint | Натиҷа |
+|---|---|---|
+| GET | /api/search/history | `200 { history }` |
+| POST | /api/search/history | `201 { entry }` |
+| DELETE | /api/search/history/:id | `204`. Сабти бегона ё номавҷуд `404` |
+| DELETE | /api/search/history | `204` |
+
+POST матни `query` ва `targetUserId`-и ихтиёриро қабул мекунад. Сервер userId-ро аз JWT мегирад. Ҷавоб ID, query, createdAt ва маълумоти умумии targetUser-ро дар бар мегирад. Таърих 20 сабти охиринро барои ҳар аккаунт нигоҳ медорад. Такрори матн ё интихоби ҳамон профил сабти мавҷударо ба аввал мебарад. Таърихи холӣ `{ "history": [] }` медиҳад. Файли `data/searchHistory.json` ҳангоми сабти аввал сохта мешавад ва Git онро сарфи назар мекунад.
+
+### Health
+
+`GET /api/health` бе token танҳо `{ "status": "ok" }` медиҳад. Ин ҳолати кори HTTP-ро месанҷад. Таърихи ҷустуҷӯ ва ҳамаи API-ҳои корбар дорои JWT мебошанд.
+
 ### Posts — Ҳабиба
 
 | Method | Endpoint |
@@ -294,7 +315,7 @@ Status: pending / accepted / declined.
 ### jobs.json
 
 ```text
-id, title, company, location, type,
+id, title, company, location, type, employmentType,
 description, requirements[], createdAt
 ```
 
@@ -326,7 +347,7 @@ Type: like / comment / request / accepted.
 ## 8. Қоидаҳои Backend
 
 - Ҳамаи endpoint-ҳои API аз `/api` оғоз мешаванд.
-- Ба ғайр аз login ва register, ҳамаи endpoint-ҳои API JWT талаб мекунанд.
+- Ба ғайр аз login, register ва health, ҳамаи endpoint-ҳои API JWT талаб мекунанд.
 - Token тавассути Authorization: Bearer TOKEN фиристода мешавад.
 - Паролҳо танҳо ҳамчун hash нигоҳ дошта мешаванд.
 - passwordHash дар response баргардонида намешавад.
@@ -364,14 +385,14 @@ Type: like / comment / request / accepted.
 | `POST /api/users/me/skills` | `{"skill":"JavaScript"}` | `201 { user }` |
 | `DELETE /api/users/me/skills` | `{"skill":"JavaScript"}` | `200 { user }` |
 
-`user` дар ин бахш майдонҳои модели `users.json`-ро бе `email` ва `passwordHash` дорад. Барои таҳрири матнии `PUT /api/users/me` ақаллан яке аз майдонҳои `firstName`, `lastName`, `headline`, `about` ё `location` дар JSON фиристода мешавад. `firstName` ва `lastName` ҳангоми тағйир бояд холӣ набошанд.
+`user` дар ин бахш майдонҳои модели `users.json`-ро бе `email` ва `passwordHash` дорад. Барои `PUT /api/users/me` яке аз майдонҳои `firstName`, `lastName`, `headline`, `about`, `location`, `avatarUrl` ё `coverUrl` дар JSON фиристода мешавад. Ном ва насаби тағйирёбанда бояд ғайрихолӣ бошанд. Барои сурати беруна URL-и пурраи HTTP ё HTTPS-ро фиристед. Backend URL-ро сабт мекунад. Тасвирро браузер бор мекунад.
 
 Барои боркунии сурат ба ҳамин endpoint `multipart/form-data` фиристед. Калидҳои файлии `avatar` ва `cover` иҷозат доранд. Ақаллан яке аз онҳоро интихоб кунед. Як файл барои ҳар калид, то 5 MiB, дар формати JPEG, PNG ё WebP қабул мешавад. Файли аз ҳад калон `413`, формати нодуруст ё муҳтавои номувофиқ `415` ва form-data-и нодуруст `400` медиҳад.
 
 Сервер номҳои ягона месозад ва дар `avatarUrl` ва `coverUrl` роҳҳои `/uploads/...`-ро нигоҳ медорад. Суратҳо аз суроғаи backend тавассути `express.static` дастрасанд. URL-ҳои пурраи пешина ҳамчун арзишҳои хонданӣ дастгирӣ мешаванд. Папкаи `uploads/` ҳангоми сабти аввал сохта мешавад ва Git онро сарфи назар мекунад.
 
 - Experience дорои `id`, `title`, `company`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `title` ва `company` ҳатмианд.
-- Education дорои `id`, `school`, `degree`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист.
+- Education дорои `id`, `school`, `degree`, `fieldOfStudy`, `startDate`, `endDate`, `description` аст. Ҳангоми илова `school` ҳатмист. `fieldOfStudy` (ихтисос) ихтиёрист ва сабтҳои пешина метавонанд ин майдонро надошта бошанд.
 - Сервер `id` месозад. Майдонҳои ихтиёрии фиристоданашуда `""` мегиранд. Санаҳо `""`, `YYYY`, `YYYY-MM` ё `YYYY-MM-DD` қабул мекунанд. Санаи оғоз аз санаи анҷом дер шуда наметавонад.
 - `skills` массиви матнҳост. Барои илова ё нест кардан `skill` матни ғайрихолӣ аст. Муқоиса бе фарқи ҳарфи калону хурд анҷом меёбад.
 
@@ -397,6 +418,7 @@ Type: like / comment / request / accepted.
 | `GET /api/users/search?q=...` | `q` — матни ҷустуҷӯ | `200 { users }` |
 | `GET /api/connections` | — | `200 { connections }` |
 | `GET /api/connections/requests` | — | `200 { requests }` |
+| `GET /api/connections/status/:userId` | `userId` — ID-и профил | `200 { connectionsCount, status }` |
 | `POST /api/connections/:userId` | `userId` — ID-и қабулкунанда | `201 { connection }` |
 | `PUT /api/connections/:id/accept` | `id` — ID-и Connection | `200 { connection }` |
 | `PUT /api/connections/:id/decline` | `id` — ID-и Connection | `200 { connection }` |
@@ -405,6 +427,8 @@ Type: like / comment / request / accepted.
 `suggestions` ва `users` массиви профилҳо бо ҳамон шакли `user` мебошанд. `suggestions` худи корбар ва ҷуфтҳои дорои сабти Connection-ро хориҷ мекунад. Search ҳар калимаи `q`-ро дар ном, насаб ё `headline` бе фарқи ҳарфи калону хурд меҷӯяд. `q`-и холӣ `400` медиҳад. Агар натиҷа набошад, `users` массиви холӣ аст.
 
 `connection`, `connections` ва `requests` сабтҳои модели `connections.json`-ро истифода мебаранд. `connections` танҳо робитаҳои `accepted`-и корбари ҷорӣ ва `requests` танҳо дархостҳои воридшудаи `pending`-ро бармегардонанд. Фиристодан ба худ `400`, корбар ё сабти номавҷуд `404` ва дархости такрории ҳамин ҷуфт дар ҳар самт, аз ҷумла дар ҳолати `declined`, `409` медиҳад.
+
+`connectionsCount` ҳамаи робитаҳои `accepted`-и соҳиби профилро мешуморад. `status` муносибати корбари воридшударо бо соҳиби профил муайян мекунад: `none`, `pending` (фиристодашуда), `incoming` (воридшуда), `accepted` ё `declined`.
 
 Танҳо қабулкунанда дархости `pending`-ро қабул ё рад мекунад. Танҳо яке аз ду иштирокчӣ робитаи `accepted`-ро нест мекунад. Ҳуқуқи нокифоя `403` ва ҳолати нодурусти робита `409` медиҳад. Ҳангоми фиристодан ё қабул кардан сервер огоҳӣ месозад. Агар сабти робита муваффақ шавад ва сохтани огоҳӣ хато диҳад, ҷавоб инчунин `warning: "Connection saved, but notification could not be created"` дорад.
 
@@ -416,7 +440,9 @@ Type: like / comment / request / accepted.
 | `GET /api/jobs/:id` | `id` — ID-и ҷойи кор | `200 { job }` |
 | `POST /api/jobs/:id/apply` | `id` — ID-и ҷойи кор, `coverLetter` ва `cvUrl` — ихтиёрӣ | `201 { application }` |
 
-`job` ва `jobs` сабтҳои `jobs.json`-ро истифода мебаранд. `application` аз `id`, `jobId`, `userId`, `coverLetter`, `cvUrl` ва `createdAt` иборат аст. Сервер ID-ҳо ва вақти сабтро муайян мекунад. Body метавонад холӣ бошад. `coverLetter` ва `cvUrl` матнанд ва арзиши пешфарзашон `""` аст. `cvUrl`-и ғайрихолӣ бояд URL-и пурраи HTTP(S) бе номи корбару парол бошад. Майдонҳои дигар дар body иҷозат надоранд.
+`job` ва `jobs` сабтҳои `jobs.json`-ро истифода мебаранд. `type` тарзи корро бо `Remote`, `Office`, `Hybrid` нишон медиҳад ва `employmentType` шакли шуғлро нигоҳ медорад. Барои сабти кӯҳнае, ки тарзи кораш ҳанӯз муайян нашудааст, API `type: null` медиҳад. `application` аз `id`, `jobId`, `userId`, `coverLetter`, `cvUrl` ва `createdAt` иборат аст. Сервер ID-ҳо ва вақти сабтро муайян мекунад. Body метавонад холӣ бошад. `coverLetter` ва `cvUrl` матнанд ва арзиши пешфарзашон `""` аст. `cvUrl`-и ғайрихолӣ бояд URL-и пурраи HTTP(S) бе номи корбару парол бошад. Майдонҳои дигар дар body иҷозат надоранд.
+
+Ҳар Job дар ҷавоби GET дорои `applied` аст. Сервер онро аз `applications.json` барои корбари JWT ҳисоб мекунад. Ин майдон дар `jobs.json` сабт намешавад.
 
 Намунаи body барои Apply
 
@@ -433,7 +459,7 @@ Body-и нодуруст `400`, ҷойи кори номавҷуд `404` ва Ap
 
 Ҳабиба метавонад users.json ва connections.json-ро тавассути helper-и умумӣ хонад.
 
-Барои Messaging бояд connection дорои status-и accepted бошад.
+Барои Messaging бояд connection дорои status-и accepted бошад. `GET /api/conversations` робитаҳои қабулшудаи бепаёмро ҳам медиҳад. Frontend бо `/messages?userId=...` ҳамон чатро мекушояд.
 
 Муҳаммадҷон ҳангоми connection request ва accept аз createNotification() истифода мебарад.
 
@@ -573,7 +599,29 @@ node src/seed.js
 
 Агар яке аз email-ҳои намунавӣ аллакай дар файл бошад, скрипт маълумот ва пароли он корбарро нигоҳ медорад.
 
-## 16. Муаллифон
+## 16. Амният ва истифода дар сервер
+
+- `CORS_ALLOWED_ORIGINS` рӯйхати origin-ҳоро бо вергул мегирад. Барои production рӯйхат ва `JWT_SECRET`-и тасодуфӣ аз 32 байт боло лозиманд. Token бо HS256 ва муҳлати муайян санҷида мешавад.
+- Login ва Register дар ҳар instance аз рӯйи IP маҳдуд мешаванд. Дар муҳити дорои proxy ё чанд instance лимити gateway-ро низ танзим кунед. Сервер default-ҳои Express барои бовар ба proxy-ро васеъ намекунад.
+- `DATA_DIR` ва `UPLOADS_DIR` метавонанд масирҳои мутлақи диски пойдор бошанд. Default `data/` ва `uploads/` дар решаи Backend аст. Барои production директорияи берун аз репозиторий ва TLS истифода баред. Demo account-ҳо танҳо барои муҳити маҳаллӣ мебошанд.
+- Таърихи ҷустуҷӯ ва нусхаҳои додаҳо метавонанд маълумоти шахсӣ дошта бошанд. Backup-ро маҳдуд нигоҳ доред. Ҷудо кардани runtime data сабтҳои пештар воридшударо аз таърихи Git пок намекунад. Паролҳои ҳисобҳои воқеии дар таърихмондаро иваз кунед.
+- JSON барои ҳар файл қулф дорад. Навишт аввал ба файли муваққатии ягона ва баъд бо rename ба файли асосӣ меравад. Хатои parse ба client роҳи файл ё stack trace намедиҳад. Transaction байни чанд файл пешбинӣ нашудааст. Агар сабти notification ноком шавад, амали асосии сабтшуда ҷавоби муваффақ бо `warning` медиҳад. Сабти огоҳинома бо ID-и рӯйдод такрор намешавад.
+- Як instance ва диски пойдор истифода баред. Polling ва хондани пурраи JSON барои ҳаҷми таълимӣ мувофиқанд. Барои production маҳдудияти upload дар gateway, мониторинги диск ва санҷиши decode/андозаи тасвирро ба нақша гиред.
+- JWT дар Frontend дар localStorage мемонад. Скрипти ҳамон origin ҳангоми XSS метавонад онро хонад. Барои production бо тасдиқи даста cookie-и HttpOnly, Secure ва сиёсати CSRF-ро арзёбӣ кунед.
+
+### Backup ва барқарорсозӣ
+
+Пеш аз backup, restore ё барқарор кардани lock ҳамаи writer-ҳо, аз ҷумла Backend ва seed-ро боздоред. Нусхаи маълумот ва upload дар як директория сабт мешавад. Restore нусхаро ба **директорияи нави холӣ** месозад. Барои гузариш ба restore аввал онро дар муҳити ҷудогона санҷед, баъд DATA_DIR ва UPLOADS_DIR-ро танзим кунед.
+
+```text
+node src/storageBackup.js backup D:/backups/linkedin-snapshot --offline
+node src/storageBackup.js restore D:/backups/linkedin-snapshot D:/backups/linkedin-restored --offline
+node src/storageBackup.js recover-locks --offline
+```
+
+Recover lock-и дорои PID-и раванди зинда ё lock-и кӯҳнаи бесоҳибро пок намекунад. Барои lock-и номаълум аввал қатъ шудани ҳамаи writer-ҳо ва солим будани JSON-ро санҷед. Танҳо баъд lock-и муайяншударо барқарор кунед.
+
+## 17. Муаллифон
 
 - Муҳаммадҷон — Team Lead / Fullstack Developer
 - Ҳабиба — Fullstack Developer

@@ -1,12 +1,12 @@
-import { randomUUID } from 'node:crypto';
-import { saveData } from './db.js';
+import { randomUUID } from "node:crypto";
+import { saveData } from "./db.js";
 
-const types = ['like', 'comment', 'request', 'accepted'];
+const types = ["like", "comment", "request", "accepted"];
 
 // Notification
-export async function createNotification({ userId, type, fromUserId, postId }) {
+export async function createNotification({ userId, type, fromUserId, postId, eventKey }) {
   if (!types.includes(type) || !userId || !fromUserId) {
-    throw new Error('Invalid notification data');
+    throw new Error("Invalid notification data");
   }
 
   const notification = {
@@ -18,13 +18,35 @@ export async function createNotification({ userId, type, fromUserId, postId }) {
     createdAt: new Date().toISOString(),
   };
 
-  if (postId !== undefined) {
-    notification.postId = postId;
-  }
+  if (postId !== undefined) notification.postId = postId;
+  if (eventKey) notification.eventKey = eventKey;
 
-  await saveData('notifications', (data) => {
+  let result = notification;
+  await saveData("notifications", (data) => {
+    const existing = eventKey && data.find((item) =>
+      item.userId === userId && (
+        item.eventKey === eventKey ||
+        (!item.eventKey && type === "like" && item.type === type &&
+         item.fromUserId === fromUserId && item.postId === postId)
+      )
+    );
+    if (existing) {
+      result = existing;
+      return false;
+    }
     data.push(notification);
   });
 
-  return notification;
+  return result;
+}
+
+// Side effect
+export async function notifyAfterSave(event, warning) {
+  try {
+    await createNotification(event);
+    return {};
+  } catch (error) {
+    console.error("Notification write failed:", error.code || error.name);
+    return { warning };
+  }
 }
