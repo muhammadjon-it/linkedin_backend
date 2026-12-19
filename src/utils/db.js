@@ -73,6 +73,24 @@ async function releaseLock(lock, owner) {
   await rmdir(lock);
 }
 
+// Replace
+async function replaceFile(temp, file) {
+  for (const delay of [20, 40, 80, 160]) {
+    try {
+      await rename(temp, file);
+      return;
+    } catch (error) {
+      if (process.platform !== "win32" || !["EPERM", "EBUSY", "EACCES"].includes(error.code)) {
+        throw error;
+      }
+    }
+
+    await setTimeout(delay);
+  }
+
+  await rename(temp, file);
+}
+
 // Write
 export async function saveData(name, changeData) {
   const file = getFile(name);
@@ -97,7 +115,7 @@ export async function saveData(name, changeData) {
       await handle.close();
     }
 
-    await rename(temp, file);
+    await replaceFile(temp, file);
     return result;
   } catch (error) {
     await unlink(temp).catch(() => {});

@@ -277,6 +277,11 @@ POST матни `query` ва `targetUserId`-и ихтиёриро қабул м�
 |---|---|
 | GET | /api/notifications |
 | PUT | /api/notifications/read-all |
+| PUT | /api/notifications/:id/read |
+
+Ҳар ду амали PUT танҳо огоҳиномаҳои соҳиби JWT-ро хондашуда мекунанд. Сабт дар History мемонад. ID-и бегона ё номавҷуд 404 медиҳад.
+
+GET-и чати кушода паёмҳои қабулшуда ва огоҳиномаҳои вобаста ба паёмҳои ҳамон чатро хондашуда мекунад. Параметри `?read=0` таърихро бе навишт медиҳад. Дар ҷавоб `readChanged` нишон медиҳад, ки ҳисобҳои нохонда бояд нав шаванд. Барои огоҳиномаи паём `conversationId` аз ҷуфти ID-и корбарон сохта мешавад. Пайванд ба чат бо `/messages?userId=...` ва ID-и фиристанда кушода мешавад.
 
 ## 7. Моделҳои маълумот
 
@@ -337,10 +342,10 @@ text, read, createdAt
 
 ```text
 id, userId, type, fromUserId,
-postId?, read, createdAt
+postId?, messageId?, conversationId?, read, createdAt
 ```
 
-Type: like / comment / request / accepted.
+Type: like / comment / request / accepted / message.
 
 Номи майдонҳо бе мувофиқа тағйир дода нашавад.
 

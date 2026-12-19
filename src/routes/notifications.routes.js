@@ -4,6 +4,7 @@ import authMiddleware from "../middleware/authMiddleware.js";
 import {
   getNotifications,
   markAllAsRead,
+  markNotificationAsRead,
 } from "../controllers/notifications.controller.js";
 
 const router = Router();
@@ -14,5 +15,6 @@ router.use(authMiddleware);
 // Notifications
 router.get("/", getNotifications);
 router.put("/read-all", markAllAsRead);
+router.put("/:id/read", markNotificationAsRead);
 
 export default router;

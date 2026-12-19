@@ -1,6 +1,7 @@
 // Imports
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
+import { notifyAfterSave } from "../utils/createNotification.js";
 
 // Helper: safe user info (no email, no passwordHash)
 function getUserInfo(user) {
@@ -20,6 +21,44 @@ function getChatMessages(messages, userA, userB) {
       (m.senderId === userA && m.receiverId === userB) ||
       (m.senderId === userB && m.receiverId === userA)
   );
+}
+
+function getConversationId(userA, userB) {
+  return [userA, userB].sort().map(encodeURIComponent).join(":");
+}
+
+function requestClosed(req, res) {
+  return req.aborted || res.destroyed || req.socket?.destroyed;
+}
+
+async function markChatNotifications(chat, myId, otherId, conversationId, messagesChanged) {
+  const readIds = new Set(chat.filter((item) =>
+    item.senderId === otherId && item.receiverId === myId && item.read
+  ).map((item) => item.id));
+
+  if (!readIds.size) return false;
+
+  function matches(item) {
+    return !item.read && item.userId === myId && item.fromUserId === otherId &&
+      item.type === "message" && item.conversationId === conversationId && readIds.has(item.messageId);
+  }
+
+  // For an unchanged chat, only take the lock to repair a pending notification read.
+  if (!messagesChanged) {
+    const notifications = await readData("notifications");
+    if (!notifications.some(matches)) return false;
+  }
+
+  return saveData("notifications", (notifications) => {
+    let changed = false;
+    for (const item of notifications) {
+      if (matches(item)) {
+        item.read = true;
+        changed = true;
+      }
+    }
+    return changed;
+  });
 }
 
 // Validation: returns { status, message } or null if chat is allowed
@@ -89,6 +128,7 @@ export async function getConversations(req, res, next) {
       );
 
       conversations.push({
+        conversationId: getConversationId(myId, otherId),
         user: getUserInfo(otherUser),
         lastMessage: chat.length > 0 ? chat[chat.length - 1] : null,
         unreadCount: chat.filter((m) => m.receiverId === myId && !m.read).length,
@@ -102,7 +142,7 @@ export async function getConversations(req, res, next) {
       return timeB - timeA;
     });
 
-    res.json({ conversations });
+    res.set("Cache-Control", "private, no-store").json({ conversations });
   } catch (error) {
     next(error);
   }
@@ -113,6 +153,11 @@ export async function getMessages(req, res, next) {
   try {
     const myId = req.userId;
     const otherId = req.params.userId;
+    const read = req.query.read;
+
+    if (read !== undefined && read !== "0" && read !== "1") {
+      return res.status(400).json({ message: "Invalid read option" });
+    }
 
     // Validation
     const problem = await checkChat(myId, otherId);
@@ -120,27 +165,44 @@ export async function getMessages(req, res, next) {
       return res.status(problem.status).json({ message: problem.message });
     }
 
-    // Mark received messages as read (no write if nothing changed)
-    await saveData("messages", (messages) => {
-      let changed = false;
+    let chat = getChatMessages(await readData("messages"), myId, otherId);
+    let readChanged = false;
+    let warning;
 
-      messages.forEach((m) => {
-        if (m.senderId === otherId && m.receiverId === myId && !m.read) {
-          m.read = true;
-          changed = true;
-        }
-      });
+    if (requestClosed(req, res)) return;
 
-      return changed ? true : false;
-    });
+    if (read !== "0") {
+      const isIncomingUnread = (item) => item.senderId === otherId && !item.read;
 
-    // Read chat (oldest first)
-    const messages = await readData("messages");
-    const chat = getChatMessages(messages, myId, otherId).sort(
-      (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
-    );
+      // Return the same chat snapshot whose messages were marked under the lock.
+      if (chat.some(isIncomingUnread)) {
+        readChanged = await saveData("messages", (messages) => {
+          if (requestClosed(req, res)) return false;
 
-    res.json({ messages: chat });
+          chat = getChatMessages(messages, myId, otherId);
+          const unread = chat.filter(isIncomingUnread);
+          for (const item of unread) item.read = true;
+          return unread.length > 0;
+        });
+      }
+
+      if (!readChanged && requestClosed(req, res)) return;
+
+      // Release the messages lock before acquiring the notifications lock.
+      try {
+        const notificationsChanged = await markChatNotifications(
+          chat, myId, otherId, getConversationId(myId, otherId), readChanged
+        );
+        readChanged = readChanged || notificationsChanged;
+      } catch (error) {
+        console.error("Chat notification read failed:", error.code || error.name);
+        warning = "Messages are available, but notifications could not be marked as read";
+      }
+    }
+
+    if (requestClosed(req, res)) return;
+    chat.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    res.set("Cache-Control", "private, no-store").json({ messages: chat, readChanged, warning });
   } catch (error) {
     next(error);
   }
@@ -181,7 +243,15 @@ export async function sendMessage(req, res, next) {
       messages.push(newMessage);
     });
 
-    res.status(201).json({ message: newMessage });
+    const notification = await notifyAfterSave({
+      userId: otherId,
+      type: "message",
+      fromUserId: myId,
+      messageId: newMessage.id,
+      conversationId: getConversationId(myId, otherId),
+    }, "Message sent, but the notification could not be created");
+
+    res.status(201).json({ message: newMessage, ...notification });
   } catch (error) {
     next(error);
   }
