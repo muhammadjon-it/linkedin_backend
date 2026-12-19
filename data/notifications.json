@@ -30,5 +30,170 @@
     "fromUserId": "87d05814-3a1b-4984-8184-f245e67b860d",
     "read": false,
     "createdAt": "2026-12-18T19:40:31.234Z"
+  },
+  {
+    "id": "c982ea04-a23d-472f-9c90-e34a2104bef4",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T06:44:40.658Z",
+    "eventKey": "request:c2f13bdb-9049-4fdb-9760-30105d8edff1"
+  },
+  {
+    "id": "abca857b-a15e-451d-b690-64508e1a47bb",
+    "userId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "type": "accepted",
+    "fromUserId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "read": true,
+    "createdAt": "2026-12-19T06:44:59.644Z",
+    "eventKey": "accepted:c2f13bdb-9049-4fdb-9760-30105d8edff1"
+  },
+  {
+    "id": "bd37c434-bba9-4459-bd5b-b994963c90ce",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "like",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T06:49:31.917Z",
+    "postId": "7dba4285-2656-44e4-8b1d-314b7d32687a",
+    "eventKey": "like:7dba4285-2656-44e4-8b1d-314b7d32687a:a18d0b36-d618-4c34-b902-85e4b281bcce"
+  },
+  {
+    "id": "4591d684-a4a3-4128-9fac-62f16d3f2a5f",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "comment",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T06:49:49.750Z",
+    "postId": "7dba4285-2656-44e4-8b1d-314b7d32687a",
+    "eventKey": "comment:4aecf9f6-b54b-4e2e-97c7-2f7fc9e4051d"
+  },
+  {
+    "id": "9dc338bd-1b21-467a-aedb-967ed1387731",
+    "userId": "seed-user-3",
+    "type": "like",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T06:51:18.373Z",
+    "postId": "seed-post-3",
+    "eventKey": "like:seed-post-3:a18d0b36-d618-4c34-b902-85e4b281bcce"
+  },
+  {
+    "id": "672b03b4-663c-431f-8217-d7c56f5c566f",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "comment",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T07:16:20.148Z",
+    "postId": "7dba4285-2656-44e4-8b1d-314b7d32687a",
+    "eventKey": "comment:659832e8-0e15-42ff-9ff1-ca92c9f5e9f6"
+  },
+  {
+    "id": "2783b489-1263-4857-be80-bbd5f2e03b6b",
+    "userId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "type": "message",
+    "fromUserId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "read": true,
+    "createdAt": "2026-12-19T07:16:54.217Z",
+    "eventKey": "message:1c111499-2e27-4c2e-a285-0017ead0a6ac",
+    "messageId": "1c111499-2e27-4c2e-a285-0017ead0a6ac",
+    "conversationId": "529484d4-a37b-4c70-867d-83bf8c3ac572:a18d0b36-d618-4c34-b902-85e4b281bcce"
+  },
+  {
+    "id": "86095b6c-74bd-4049-8b92-4c4c2206d0d8",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "message",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T07:17:08.227Z",
+    "eventKey": "message:42c0790b-d75a-4b41-a22d-3816cb5ada5c",
+    "messageId": "42c0790b-d75a-4b41-a22d-3816cb5ada5c",
+    "conversationId": "529484d4-a37b-4c70-867d-83bf8c3ac572:a18d0b36-d618-4c34-b902-85e4b281bcce"
+  },
+  {
+    "id": "ebf164d6-5874-41a5-ac36-3938cd55d9f7",
+    "userId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "type": "message",
+    "fromUserId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "read": true,
+    "createdAt": "2026-12-19T07:17:17.008Z",
+    "eventKey": "message:b4694fb2-610a-47d9-b165-a55f628a20cb",
+    "messageId": "b4694fb2-610a-47d9-b165-a55f628a20cb",
+    "conversationId": "529484d4-a37b-4c70-867d-83bf8c3ac572:a18d0b36-d618-4c34-b902-85e4b281bcce"
+  },
+  {
+    "id": "73a23592-c00d-4fa5-a7c0-a370b0b0b260",
+    "userId": "seed-user-5",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:19:45.388Z",
+    "eventKey": "request:8f702036-ec7f-48e7-ad97-1bb7dbb676ce"
+  },
+  {
+    "id": "25307eb6-f0e4-4143-ac5b-f937d59e96ce",
+    "userId": "seed-user-1",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:19:52.542Z",
+    "eventKey": "request:ff022b79-343d-48ca-89ef-119e381379f2"
+  },
+  {
+    "id": "539ff437-00fc-44ed-872c-cba9dd59947a",
+    "userId": "seed-user-2",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:19:53.717Z",
+    "eventKey": "request:fde1c7c2-8ab6-469e-9285-7e13bfb1e112"
+  },
+  {
+    "id": "15c8300a-7bb4-4831-863b-3610bdef50f1",
+    "userId": "seed-user-4",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:19:57.369Z",
+    "eventKey": "request:1adadacb-464b-4dc3-a3de-5d265e04bf24"
+  },
+  {
+    "id": "a7f7b8eb-169b-432a-b25f-82560cb961c7",
+    "userId": "87d05814-3a1b-4984-8184-f245e67b860d",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:19:58.593Z",
+    "eventKey": "request:63eaef27-a9f3-4324-9fb7-99b2f4be6db7"
+  },
+  {
+    "id": "4b18720e-3426-4a1e-935b-1b8d8afb3ab6",
+    "userId": "seed-user-3",
+    "type": "request",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T07:20:00.520Z",
+    "eventKey": "request:fb4702a0-c9d9-40a0-9ba3-98a88066c303"
+  },
+  {
+    "id": "ce4d44be-f0db-4441-84e4-d7d56147944f",
+    "userId": "529484d4-a37b-4c70-867d-83bf8c3ac572",
+    "type": "comment",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": true,
+    "createdAt": "2026-12-19T07:21:03.778Z",
+    "postId": "7dba4285-2656-44e4-8b1d-314b7d32687a",
+    "eventKey": "comment:18fdf96a-fd59-4e99-8055-7d4d0d18c249"
+  },
+  {
+    "id": "478c421f-6149-4c18-a33a-61e2f3b48047",
+    "userId": "seed-user-5",
+    "type": "repost",
+    "fromUserId": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "read": false,
+    "createdAt": "2026-12-19T12:41:42.525Z",
+    "postId": "seed-post-10",
+    "eventKey": "repost:seed-post-10:a18d0b36-d618-4c34-b902-85e4b281bcce"
   }
 ]

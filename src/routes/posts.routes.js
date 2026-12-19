@@ -1,6 +1,7 @@
 // Imports
 import { Router } from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
+import parsePostMedia from "../middleware/postMediaUpload.js";
 import {
   getPosts,
   createPost,
@@ -9,6 +10,12 @@ import {
   toggleLike,
   getComments,
   addComment,
+  checkUploadAccess,
+  getSavedPosts,
+  savePost,
+  unsavePost,
+  repostPost,
+  undoRepost,
 } from "../controllers/posts.controller.js";
 
 const router = Router();
@@ -18,9 +25,16 @@ router.use(authMiddleware);
 
 // Posts
 router.get("/", getPosts);
-router.post("/", createPost);
-router.put("/:id", updatePost);
+router.get("/saved", getSavedPosts);
+router.post("/", checkUploadAccess, parsePostMedia, createPost);
+router.put("/:id", checkUploadAccess, parsePostMedia, updatePost);
 router.delete("/:id", deletePost);
+
+// Repost and save
+router.post("/:id/repost", repostPost);
+router.delete("/:id/repost", undoRepost);
+router.put("/:id/save", savePost);
+router.delete("/:id/save", unsavePost);
 
 // Like
 router.post("/:id/like", toggleLike);

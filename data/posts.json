@@ -1,12 +1,107 @@
 [
-  { "id": "seed-post-1", "authorId": "seed-user-1", "text": "Имрӯз API-и нав сохтам. Express хеле осон аст!", "imageUrl": "", "likes": ["seed-user-2"], "createdAt": "2026-12-17T08:00:00.000Z", "updatedAt": "2026-12-17T08:00:00.000Z" },
-  { "id": "seed-post-2", "authorId": "seed-user-2", "text": "Next.js App Router-ро меомӯзам. Кӣ таҷриба дорад?", "imageUrl": "", "likes": [], "createdAt": "2026-12-17T09:00:00.000Z", "updatedAt": "2026-12-17T09:00:00.000Z" },
-  { "id": "seed-post-3", "authorId": "seed-user-3", "text": "Дизайни нави саҳифаи асосӣ тайёр шуд.", "imageUrl": "https://picsum.photos/seed/linkedin1/800/400", "likes": ["seed-user-1", "seed-user-4"], "createdAt": "2026-12-17T10:00:00.000Z", "updatedAt": "2026-12-17T10:00:00.000Z" },
-  { "id": "seed-post-4", "authorId": "seed-user-4", "text": "Санҷиши API бо Postman хеле муфид аст.", "imageUrl": "", "likes": [], "createdAt": "2026-12-17T11:00:00.000Z", "updatedAt": "2026-12-17T11:00:00.000Z" },
-  { "id": "seed-post-5", "authorId": "seed-user-5", "text": "Режаи ҳафтаи оянда тайёр аст. Бомуваффақият бошад!", "imageUrl": "", "likes": ["seed-user-3"], "createdAt": "2026-12-17T12:00:00.000Z", "updatedAt": "2026-12-17T12:00:00.000Z" },
-  { "id": "seed-post-6", "authorId": "seed-user-1", "text": "JWT ва bcrypt: ду асбоби муҳими амният.", "imageUrl": "", "likes": [], "createdAt": "2026-12-18T08:00:00.000Z", "updatedAt": "2026-12-18T08:00:00.000Z" },
-  { "id": "seed-post-7", "authorId": "seed-user-2", "text": "Tailwind CSS кори фронтендро хеле тез мекунад.", "imageUrl": "https://picsum.photos/seed/linkedin2/800/400", "likes": ["seed-user-5"], "createdAt": "2026-12-18T09:00:00.000Z", "updatedAt": "2026-12-18T09:00:00.000Z" },
-  { "id": "seed-post-8", "authorId": "seed-user-3", "text": "Prototype дар Figma омода шуд.", "imageUrl": "", "likes": [], "createdAt": "2026-12-18T10:00:00.000Z", "updatedAt": "2026-12-18T10:00:00.000Z" },
-  { "id": "seed-post-9", "authorId": "seed-user-4", "text": "Ҳамаи тестҳо бомуваффақият гузаштанд!", "imageUrl": "", "likes": ["seed-user-1", "seed-user-2"], "createdAt": "2026-12-18T11:00:00.000Z", "updatedAt": "2026-12-18T11:00:00.000Z" },
-  { "id": "seed-post-10", "authorId": "seed-user-5", "text": "Коммуникатсия дар команда аз ҳама муҳим аст.", "imageUrl": "", "likes": [], "createdAt": "2026-12-18T12:00:00.000Z", "updatedAt": "2026-12-18T12:00:00.000Z" }
+  {
+    "id": "seed-post-1",
+    "authorId": "seed-user-1",
+    "text": "Имрӯз API-и нав сохтам. Express хеле осон аст!",
+    "imageUrl": "",
+    "likes": [
+      "seed-user-2"
+    ],
+    "createdAt": "2026-12-17T08:00:00.000Z",
+    "updatedAt": "2026-12-17T08:00:00.000Z"
+  },
+  {
+    "id": "seed-post-2",
+    "authorId": "seed-user-2",
+    "text": "Next.js App Router-ро меомӯзам. Кӣ таҷриба дорад?",
+    "imageUrl": "",
+    "likes": [],
+    "createdAt": "2026-12-17T09:00:00.000Z",
+    "updatedAt": "2026-12-17T09:00:00.000Z"
+  },
+  {
+    "id": "seed-post-3",
+    "authorId": "seed-user-3",
+    "text": "Дизайни нави саҳифаи асосӣ тайёр шуд.",
+    "imageUrl": "https://picsum.photos/seed/linkedin1/800/400",
+    "likes": [
+      "seed-user-1",
+      "seed-user-4",
+      "a18d0b36-d618-4c34-b902-85e4b281bcce"
+    ],
+    "createdAt": "2026-12-17T10:00:00.000Z",
+    "updatedAt": "2026-12-17T10:00:00.000Z"
+  },
+  {
+    "id": "seed-post-4",
+    "authorId": "seed-user-4",
+    "text": "Санҷиши API бо Postman хеле муфид аст.",
+    "imageUrl": "",
+    "likes": [],
+    "createdAt": "2026-12-17T11:00:00.000Z",
+    "updatedAt": "2026-12-17T11:00:00.000Z"
+  },
+  {
+    "id": "seed-post-5",
+    "authorId": "seed-user-5",
+    "text": "Режаи ҳафтаи оянда тайёр аст. Бомуваффақият бошад!",
+    "imageUrl": "",
+    "likes": [
+      "seed-user-3"
+    ],
+    "createdAt": "2026-12-17T12:00:00.000Z",
+    "updatedAt": "2026-12-17T12:00:00.000Z"
+  },
+  {
+    "id": "seed-post-6",
+    "authorId": "seed-user-1",
+    "text": "JWT ва bcrypt: ду асбоби муҳими амният.",
+    "imageUrl": "",
+    "likes": [],
+    "createdAt": "2026-12-18T08:00:00.000Z",
+    "updatedAt": "2026-12-18T08:00:00.000Z"
+  },
+  {
+    "id": "seed-post-7",
+    "authorId": "seed-user-2",
+    "text": "Tailwind CSS кори фронтендро хеле тез мекунад.",
+    "imageUrl": "https://picsum.photos/seed/linkedin2/800/400",
+    "likes": [
+      "seed-user-5"
+    ],
+    "createdAt": "2026-12-18T09:00:00.000Z",
+    "updatedAt": "2026-12-18T09:00:00.000Z"
+  },
+  {
+    "id": "seed-post-8",
+    "authorId": "seed-user-3",
+    "text": "Prototype дар Figma омода шуд.",
+    "imageUrl": "",
+    "likes": [],
+    "createdAt": "2026-12-18T10:00:00.000Z",
+    "updatedAt": "2026-12-18T10:00:00.000Z"
+  },
+  {
+    "id": "seed-post-9",
+    "authorId": "seed-user-4",
+    "text": "Ҳамаи тестҳо бомуваффақият гузаштанд!",
+    "imageUrl": "",
+    "likes": [
+      "seed-user-1",
+      "seed-user-2"
+    ],
+    "createdAt": "2026-12-18T11:00:00.000Z",
+    "updatedAt": "2026-12-18T11:00:00.000Z"
+  },
+  {
+    "id": "seed-post-10",
+    "authorId": "seed-user-5",
+    "text": "Коммуникатсия дар команда аз ҳама муҳим аст.",
+    "imageUrl": "",
+    "likes": [],
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "updatedAt": "2026-12-18T12:00:00.000Z",
+    "reposts": [],
+    "saves": []
+  }
 ]

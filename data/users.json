@@ -127,5 +127,30 @@
     "education": [],
     "skills": [],
     "createdAt": "2026-12-18T12:39:19.951Z"
+  },
+  {
+    "id": "a18d0b36-d618-4c34-b902-85e4b281bcce",
+    "firstName": "Mhammadjon",
+    "lastName": "Pirov",
+    "email": "pirovmuhammadjon@gmail.com",
+    "passwordHash": "$2b$12$I6Szaal2pHjNIMmp8AjYAOkLW8pteoU0wlLS4RH7/2t2haA9PEWXe",
+    "headline": "muhammadjon-it",
+    "location": "",
+    "about": "",
+    "avatarUrl": "",
+    "coverUrl": "",
+    "experience": [
+      {
+        "id": "c6b7617d-d2c9-42b5-b9c8-0ab216a4ab98",
+        "title": "jlnk",
+        "company": "bkjn,",
+        "startDate": "2027-02",
+        "endDate": "2028-02",
+        "description": "gjhkjlk"
+      }
+    ],
+    "education": [],
+    "skills": [],
+    "createdAt": "2026-12-19T06:44:19.963Z"
   }
 ]
