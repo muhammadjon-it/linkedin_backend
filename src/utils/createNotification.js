@@ -1,13 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { saveData } from "./db.js";
+import { readData, saveData } from "./db.js";
 
-const types = ["like", "comment", "request", "accepted"];
+const types = ["like", "comment", "request", "accepted", "message"];
 
 // Notification
-export async function createNotification({ userId, type, fromUserId, postId, eventKey }) {
+export async function createNotification({ userId, type, fromUserId, postId, eventKey, messageId, conversationId }) {
   if (!types.includes(type) || !userId || !fromUserId) {
     throw new Error("Invalid notification data");
   }
+
+  const isMessage = type === "message";
+  if (isMessage && (!messageId || !conversationId || userId === fromUserId)) {
+    throw new Error("Invalid message notification data");
+  }
+
+  const key = isMessage ? `message:${messageId}` : eventKey;
 
   const notification = {
     id: randomUUID(),
@@ -19,13 +26,17 @@ export async function createNotification({ userId, type, fromUserId, postId, eve
   };
 
   if (postId !== undefined) notification.postId = postId;
-  if (eventKey) notification.eventKey = eventKey;
+  if (key) notification.eventKey = key;
+  if (isMessage) {
+    notification.messageId = messageId;
+    notification.conversationId = conversationId;
+  }
 
   let result = notification;
-  await saveData("notifications", (data) => {
-    const existing = eventKey && data.find((item) =>
+  await saveData("notifications", async (data) => {
+    const existing = key && data.find((item) =>
       item.userId === userId && (
-        item.eventKey === eventKey ||
+        item.eventKey === key ||
         (!item.eventKey && type === "like" && item.type === type &&
          item.fromUserId === fromUserId && item.postId === postId)
       )
@@ -34,6 +45,18 @@ export async function createNotification({ userId, type, fromUserId, postId, eve
       result = existing;
       return false;
     }
+
+    // A chat read can commit before the notification is created.
+    if (isMessage) {
+      const messages = await readData("messages");
+      const message = messages.find((item) =>
+        item.id === messageId && item.senderId === fromUserId && item.receiverId === userId
+      );
+      if (!message) throw new Error("Message for notification not found");
+      notification.read = Boolean(message.read);
+      notification.createdAt = message.createdAt;
+    }
+
     data.push(notification);
   });
 
