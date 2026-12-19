@@ -2,10 +2,10 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { readData } from "./db.js";
+import { uploadsDirectory } from "../config.js";
+import { saveData } from "./db.js";
 
-export const uploadsDirectory = fileURLToPath(new URL("../../uploads/", import.meta.url));
+export { uploadsDirectory };
 const photoPath = /^\/uploads\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(jpg|png|webp)$/;
 
 // Write
@@ -28,6 +28,23 @@ export async function saveProfilePhoto(photo) {
 }
 
 // Cleanup
+function usesPhoto(value, path) {
+  if (value === path) {
+    return true;
+  }
+
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && decodeURIComponent(url.pathname) === path;
+  } catch {
+    return false;
+  }
+}
+
 export async function removeUnusedProfilePhotos(paths) {
   const photos = [...new Set(paths.filter((path) => photoPath.test(path)))];
 
@@ -36,14 +53,16 @@ export async function removeUnusedProfilePhotos(paths) {
   }
 
   try {
-    const users = await readData("users");
-    const unused = photos.filter(
-      (path) => !users.some((user) => user.avatarUrl === path || user.coverUrl === path),
-    );
+    await saveData("users", async (users) => {
+      const unused = photos.filter(
+        (path) => !users.some((user) => usesPhoto(user.avatarUrl, path) || usesPhoto(user.coverUrl, path)),
+      );
 
-    await Promise.all(unused.map((path) =>
-      rm(join(uploadsDirectory, path.slice("/uploads/".length)), { force: true }),
-    ));
+      await Promise.all(unused.map((path) =>
+        rm(join(uploadsDirectory, path.slice("/uploads/".length)), { force: true }),
+      ));
+      return false;
+    });
   } catch (error) {
     console.error("Profile photo cleanup failed:", error.code || error.name);
   }

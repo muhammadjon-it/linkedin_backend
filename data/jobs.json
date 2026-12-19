@@ -4,7 +4,8 @@
     "title": "Junior Backend Developer",
     "company": "NavCode",
     "location": "Душанбе",
-    "type": "Full-time",
+    "type": "Hybrid",
+    "employmentType": "Full-time",
     "description": "Сохтан ва нигоҳдории endpoint-ҳои REST барои барномаи дохилии ширкат.",
     "requirements": [
       "JavaScript",
@@ -18,7 +19,8 @@
     "title": "Frontend Developer",
     "company": "Sugd Digital",
     "location": "Хуҷанд",
-    "type": "Full-time",
+    "type": "Remote",
+    "employmentType": "Full-time",
     "description": "Таҳияи саҳифаҳои мувофиқ ба телефон ва пайваст кардани онҳо ба API.",
     "requirements": [
       "HTML",
@@ -32,7 +34,8 @@
     "title": "QA Intern",
     "company": "Zarafshon Labs",
     "location": "Душанбе",
-    "type": "Internship",
+    "type": "Office",
+    "employmentType": "Internship",
     "description": "Таҳияи ҳолатҳои санҷишӣ ва санҷидани дархостҳои API дар Postman.",
     "requirements": [
       "Postman",
@@ -46,7 +49,8 @@
     "title": "UI/UX Designer",
     "company": "Ravshan Studio",
     "location": "Душанбе",
-    "type": "Part-time",
+    "type": "Hybrid",
+    "employmentType": "Part-time",
     "description": "Тарҳрезии шаклҳо ва прототипҳо барои барномаи ҷустуҷӯи кор.",
     "requirements": [
       "Prototyping",
@@ -59,7 +63,8 @@
     "title": "Technical Support Specialist",
     "company": "Vakhsh Soft",
     "location": "Бохтар",
-    "type": "Full-time",
+    "type": "Office",
+    "employmentType": "Full-time",
     "description": "Посух ба дархостҳои корбарон ва сабти масъалаҳои такроршаванда барои гурӯҳи техникӣ.",
     "requirements": [
       "Troubleshooting",
@@ -72,7 +77,8 @@
     "title": "Project Coordinator",
     "company": "Pamir Works",
     "location": "Хоруғ",
-    "type": "Full-time",
+    "type": "Office",
+    "employmentType": "Full-time",
     "description": "Тартиб додани нақшаи кор ва ҳамоҳанг кардани вазифаҳои гурӯҳи маҳсулот.",
     "requirements": [
       "Planning",
@@ -85,7 +91,8 @@
     "title": "Technical Writer",
     "company": "Somon Docs",
     "location": "Душанбе",
-    "type": "Part-time",
+    "type": "Remote",
+    "employmentType": "Part-time",
     "description": "Навиштани дастури истифода ва намунаҳои дархост барои API.",
     "requirements": [
       "Technical Writing",
@@ -98,7 +105,8 @@
     "title": "Web Developer Intern",
     "company": "Istaravshan Web",
     "location": "Истаравшан",
-    "type": "Internship",
+    "type": "Hybrid",
+    "employmentType": "Internship",
     "description": "Такмил додани саҳифаҳои веб ва ислоҳи хатогиҳо бо роҳнамоии developer.",
     "requirements": [
       "HTML",

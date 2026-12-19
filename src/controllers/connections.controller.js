@@ -1,7 +1,7 @@
 // Imports
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
-import { createNotification } from "../utils/createNotification.js";
+import { notifyAfterSave } from "../utils/createNotification.js";
 
 // Validation
 async function userExists(id) {
@@ -11,17 +11,6 @@ async function userExists(id) {
 
 function isParticipant(connection, userId) {
   return connection.senderId === userId || connection.receiverId === userId;
-}
-
-// Notification
-async function notify(userId, type, fromUserId) {
-  try {
-    await createNotification({ userId, type, fromUserId });
-    return {};
-  } catch (error) {
-    console.error("Connection notification failed:", error.code || error.name);
-    return { warning: "Connection saved, but notification could not be created" };
-  }
 }
 
 // Connections
@@ -126,7 +115,12 @@ export async function sendRequest(req, res) {
     return res.status(409).json({ message: "Connection already exists" });
   }
 
-  const notification = await notify(receiverId, "request", senderId);
+  const notification = await notifyAfterSave({
+    userId: receiverId,
+    type: "request",
+    fromUserId: senderId,
+    eventKey: "request:" + connection.id,
+  }, "Connection saved, but notification could not be created");
   return res.status(201).json({ connection, ...notification });
 }
 
@@ -165,7 +159,12 @@ async function updateRequest(req, res, status) {
   }
 
   if (status === "accepted") {
-    const notification = await notify(connection.senderId, "accepted", connection.receiverId);
+    const notification = await notifyAfterSave({
+      userId: connection.senderId,
+      type: "accepted",
+      fromUserId: connection.receiverId,
+      eventKey: "accepted:" + connection.id,
+    }, "Connection saved, but notification could not be created");
     return res.json({ connection, ...notification });
   }
 

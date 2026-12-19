@@ -19,7 +19,7 @@ export default function authMiddleware(req, res, next) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
 
-  if (!data || typeof data.sub !== "string" || !data.sub) {
+  if (!data || typeof data.sub !== "string" || !data.sub || !Number.isFinite(data.exp)) {
     return res.status(401).json({ message: "Invalid token" });
   }
 

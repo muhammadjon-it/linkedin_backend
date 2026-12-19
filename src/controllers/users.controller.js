@@ -1,6 +1,7 @@
 // Imports
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
+import { normalizeImageUrl } from "../utils/imageUrl.js";
 import { removeUnusedProfilePhotos, saveProfilePhoto } from "../utils/profilePhotos.js";
 
 function publicUser(user) {
@@ -10,7 +11,7 @@ function publicUser(user) {
 
 // Validation
 const profileFields = [
-  "firstName", "lastName", "headline", "about", "location",
+  "firstName", "lastName", "headline", "about", "location", "avatarUrl", "coverUrl",
 ];
 const experienceFields = ["title", "company", "startDate", "endDate", "description"];
 const educationFields = ["school", "degree", "fieldOfStudy", "startDate", "endDate", "description"];
@@ -172,7 +173,15 @@ export async function updateProfile(req, res) {
       return res.status(400).json({ message: "Name cannot be empty" });
     }
 
-    data[field] = value;
+    if (field === "avatarUrl" || field === "coverUrl") {
+      const url = normalizeImageUrl(value);
+      if (!url) {
+        return res.status(400).json({ message: "Use a valid HTTP or HTTPS image URL" });
+      }
+      data[field] = url;
+    } else {
+      data[field] = value;
+    }
   }
 
   return updateOwnUser(req, res, (user) => {
@@ -341,8 +350,8 @@ export async function getSuggestions(req, res) {
 export async function searchUsers(req, res) {
   const query = req.query.q;
 
-  if (typeof query !== "string" || !query.trim()) {
-    return res.status(400).json({ message: "Search query is required" });
+  if (typeof query !== "string" || !query.trim() || query.trim().length > 200) {
+    return res.status(400).json({ message: "Enter a search query of up to 200 characters" });
   }
 
   const users = await readData("users");
@@ -351,11 +360,34 @@ export async function searchUsers(req, res) {
     return res.status(401).json({ message: "Invalid token" });
   }
 
-  const words = query.trim().toLowerCase().split(/\s+/);
-  const result = users.filter((user) => {
-    const text = [user.firstName, user.lastName, user.headline].join(" ").toLowerCase();
+  const words = query.normalize("NFC").trim().toLowerCase().split(/\s+/);
+  const matches = users.filter((user) => {
+    const text = [user.firstName, user.lastName, user.headline].join(" ").normalize("NFC").toLowerCase();
     return words.every((word) => text.includes(word));
-  }).map(publicUser);
+  });
+
+  res.set("Cache-Control", "private, no-store");
+
+  if (!matches.length) {
+    return res.json({ users: [] });
+  }
+
+  const connections = await readData("connections");
+  const statuses = new Map();
+
+  for (const connection of connections) {
+    if (connection.senderId === req.userId) {
+      statuses.set(connection.receiverId, connection.status);
+    } else if (connection.receiverId === req.userId) {
+      const status = connection.status === "pending" ? "incoming" : connection.status;
+      statuses.set(connection.senderId, status);
+    }
+  }
+
+  const result = matches.map((user) => ({
+    ...publicUser(user),
+    connectionStatus: statuses.get(user.id) ?? "none",
+  }));
 
   return res.json({ users: result });
 }

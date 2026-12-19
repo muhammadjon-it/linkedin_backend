@@ -1,7 +1,8 @@
 // Imports
 import { randomUUID } from "node:crypto";
 import { readData, saveData } from "../utils/db.js";
-import { createNotification } from "../utils/createNotification.js";
+import { notifyAfterSave } from "../utils/createNotification.js";
+import { normalizeImageUrl } from "../utils/imageUrl.js";
 
 // Helper: safe author info (no passwordHash)
 function getAuthor(users, authorId) {
@@ -41,10 +42,8 @@ function validatePost(text, imageUrl) {
     return "Post text is too long (max 3000)";
   }
 
-  if (imageUrl) {
-    if (typeof imageUrl !== "string" || !/^https?:\/\//i.test(imageUrl)) {
-      return "Image URL must start with http:// or https://";
-    }
+  if (imageUrl === null) {
+    return "Use a valid HTTP or HTTPS image URL";
   }
 
   return "";
@@ -77,9 +76,15 @@ export async function createPost(req, res, next) {
     const { text, imageUrl } = req.body || {};
 
     // Validation
-    const message = validatePost(text, imageUrl);
+    const url = imageUrl === undefined ? undefined : normalizeImageUrl(imageUrl);
+    const message = validatePost(text, url);
     if (message) {
       return res.status(400).json({ message });
+    }
+
+    const users = await readData("users");
+    if (!users.some((user) => user.id === req.userId)) {
+      return res.status(401).json({ message: "Invalid token" });
     }
 
     const now = new Date().toISOString();
@@ -87,7 +92,7 @@ export async function createPost(req, res, next) {
       id: randomUUID(),
       authorId: req.userId,
       text: text.trim(),
-      imageUrl: imageUrl || "",
+      imageUrl: url || "",
       likes: [],
       createdAt: now,
       updatedAt: now,
@@ -98,7 +103,6 @@ export async function createPost(req, res, next) {
       posts.push(newPost);
     });
 
-    const users = await readData("users");
     res.status(201).json(formatPost(newPost, users, [], req.userId));
   } catch (error) {
     next(error);
@@ -111,7 +115,8 @@ export async function updatePost(req, res, next) {
     const { text, imageUrl } = req.body || {};
 
     // Validation
-    const message = validatePost(text, imageUrl);
+    const url = imageUrl === undefined ? undefined : normalizeImageUrl(imageUrl);
+    const message = validatePost(text, url);
     if (message) {
       return res.status(400).json({ message });
     }
@@ -128,6 +133,8 @@ export async function updatePost(req, res, next) {
       return res.status(403).json({ message: "You can edit only your own post" });
     }
 
+    const [users, comments] = await Promise.all([readData("users"), readData("comments")]);
+
     // Update
     let updated = null;
 
@@ -139,8 +146,8 @@ export async function updatePost(req, res, next) {
       }
 
       post.text = text.trim();
-      if (imageUrl !== undefined) {
-        post.imageUrl = imageUrl;
+      if (url !== undefined) {
+        post.imageUrl = url;
       }
       post.updatedAt = new Date().toISOString();
       updated = post;
@@ -150,8 +157,6 @@ export async function updatePost(req, res, next) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    const users = await readData("users");
-    const comments = await readData("comments");
     res.json(formatPost(updated, users, comments, req.userId));
   } catch (error) {
     next(error);
@@ -176,22 +181,31 @@ export async function deletePost(req, res, next) {
     }
 
     // Delete post
-    await saveData("posts", (posts) => {
+    const removed = await saveData("posts", (posts) => {
       const index = posts.findIndex((p) => p.id === postId);
       if (index === -1) {
         return false;
       }
       posts.splice(index, 1);
+      return true;
     });
 
-    // Delete its comments
-    await saveData("comments", (comments) => {
-      const rest = comments.filter((c) => c.postId !== postId);
-      comments.length = 0;
-      comments.push(...rest);
-    });
+    if (!removed) return res.status(404).json({ message: "Post not found" });
 
-    res.json({ message: "Post deleted" });
+    // Comments
+    try {
+      await saveData("comments", (comments) => {
+        const rest = comments.filter((c) => c.postId !== postId);
+        if (rest.length === comments.length) return false;
+        comments.length = 0;
+        comments.push(...rest);
+      });
+    } catch (error) {
+      console.error("Comment cleanup failed:", error.code || error.name);
+      return res.json({ message: "Post deleted", warning: "Post deleted, but its comments could not be removed" });
+    }
+
+    return res.json({ message: "Post deleted" });
   } catch (error) {
     next(error);
   }
@@ -223,16 +237,17 @@ export async function toggleLike(req, res, next) {
     }
 
     // Notification (not for own post)
-    if (result.liked && result.authorId !== req.userId) {
-      await createNotification({
+    const notification = result.liked && result.authorId !== req.userId
+      ? await notifyAfterSave({
         userId: result.authorId,
         type: "like",
         fromUserId: req.userId,
         postId: req.params.id,
-      });
-    }
+        eventKey: "like:" + req.params.id + ":" + req.userId,
+      }, "Like saved, but notification could not be created")
+      : {};
 
-    res.json({ liked: result.liked, likesCount: result.likesCount });
+    res.json({ liked: result.liked, likesCount: result.likesCount, ...notification });
   } catch (error) {
     next(error);
   }
@@ -275,41 +290,43 @@ export async function addComment(req, res, next) {
       return res.status(400).json({ message: "Comment is too long (max 1000)" });
     }
 
-    const posts = await readData("posts");
-    const post = posts.find((p) => p.id === req.params.id);
-
-    if (!post) {
-      return res.status(404).json({ message: "Post not found" });
-    }
+    const users = await readData("users");
+    const author = getAuthor(users, req.userId);
+    if (!author) return res.status(401).json({ message: "Invalid token" });
 
     const newComment = {
       id: randomUUID(),
-      postId: post.id,
+      postId: req.params.id,
       authorId: req.userId,
       text: text.trim(),
       createdAt: new Date().toISOString(),
     };
 
-    // Save
-    await saveData("comments", (comments) => {
-      comments.push(newComment);
+    let postAuthorId;
+    // Lock
+    await saveData("posts", async (posts) => {
+      const post = posts.find((item) => item.id === newComment.postId);
+      if (!post) return false;
+      await saveData("comments", (comments) => {
+        comments.push(newComment);
+      });
+      postAuthorId = post.authorId;
+      return false;
     });
 
-    // Notification (not for own post)
-    if (post.authorId !== req.userId) {
-      await createNotification({
-        userId: post.authorId,
+    if (!postAuthorId) return res.status(404).json({ message: "Post not found" });
+
+    const notification = postAuthorId !== req.userId
+      ? await notifyAfterSave({
+        userId: postAuthorId,
         type: "comment",
         fromUserId: req.userId,
-        postId: post.id,
-      });
-    }
+        postId: newComment.postId,
+        eventKey: "comment:" + newComment.id,
+      }, "Comment saved, but notification could not be created")
+      : {};
 
-    const users = await readData("users");
-    res.status(201).json({
-      ...newComment,
-      author: getAuthor(users, req.userId),
-    });
+    res.status(201).json({ ...newComment, author, ...notification });
   } catch (error) {
     next(error);
   }

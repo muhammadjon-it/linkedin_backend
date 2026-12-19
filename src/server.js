@@ -1,27 +1,44 @@
 // Imports
 import "dotenv/config";
 import app from "./app.js";
-
-// Config
-const port = Number(process.env.PORT ?? 4000);
-const secret = process.env.JWT_SECRET;
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT must be an integer from 1 to 65535");
-}
-
-if (!secret || !secret.trim()) {
-  throw new Error("JWT_SECRET is required");
-}
+import { getServerPort } from "./config.js";
 
 // Server
+const port = getServerPort();
 const server = app.listen(port);
 
 server.on("listening", () => {
-  console.log(`Server running on http://localhost:${port}`);
+  console.info(JSON.stringify({ event: "server-started", port }));
 });
 
 server.on("error", (error) => {
   console.error("Server error", error.code || error.name);
   process.exitCode = 1;
 });
+
+// Shutdown
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+
+  const deadline = setTimeout(() => {
+    process.exitCode = 1;
+    server.closeAllConnections();
+  }, 10000);
+  deadline.unref();
+
+  server.close((error) => {
+    clearTimeout(deadline);
+    if (error) {
+      console.error("Server shutdown failed:", error.code || error.name);
+      process.exitCode = 1;
+      return;
+    }
+
+    console.info(JSON.stringify({ event: "server-stopped" }));
+  });
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
